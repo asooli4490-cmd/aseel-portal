@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>منصة أصيل — حاسبة تنوع الباقات والتأشيرات</title>
+    <title>منصة أصيل — إدارة عمليات نسك مسار</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,14 +18,14 @@
             overflow-x: hidden;
         }
         .glass-card {
-            background: rgba(13, 29, 56, 0.72);
+            background: rgba(13, 29, 56, 0.74);
             backdrop-filter: blur(14px);
             -webkit-backdrop-filter: blur(14px);
             border: 1px solid rgba(56, 189, 248, 0.16);
             box-shadow: 0 20px 45px -15px rgba(2, 8, 23, 0.75);
         }
         .blue-glow {
-            box-shadow: 0 0 28px rgba(56, 189, 248, 0.18);
+            box-shadow: 0 0 28px rgba(56, 189, 248, 0.22);
         }
         input[type="number"]::-webkit-inner-spin-button,
         input[type="number"]::-webkit-outer-spin-button {
@@ -35,226 +35,1279 @@
         input[type="number"] {
             -moz-appearance: textfield;
         }
+        td[contenteditable="true"]:focus {
+            outline: 2px solid #0284C7;
+            background-color: #E0F2FE !important;
+            color: #0F172A !important;
+            border-radius: 4px;
+        }
     </style>
 </head>
-<body class="flex flex-col selection:bg-sky-500 selection:text-white">
+<body class="min-h-screen flex flex-col selection:bg-sky-500 selection:text-white">
+
+    <!-- شاشة القفل برمز سري -->
+    <div id="lockScreen" class="fixed inset-0 z-50 flex items-center justify-center bg-[#030917]/95 backdrop-blur-xl px-4">
+        <div class="glass-card w-full max-w-md rounded-3xl p-7 text-center space-y-5 border border-sky-400/25">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-sky-400 to-blue-700 flex items-center justify-center text-white text-2xl shadow-lg blue-glow">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+            <div>
+                <h2 class="text-lg font-black text-white">منصة أصيل محمية برمز دخول</h2>
+                <p class="text-xs text-slate-400 mt-1">أدخل الرمز السري للمتابعة إلى لوحة التحكم</p>
+            </div>
+            <div class="space-y-3">
+                <input
+                    id="pinInput"
+                    type="password"
+                    inputmode="numeric"
+                    placeholder="••••"
+                    onkeydown="if(event.key==='Enter') unlockSite()"
+                    class="w-full rounded-2xl bg-[#040B1A] border border-sky-400/35 focus:border-sky-400 px-4 py-3 text-center text-2xl font-black tracking-[0.4em] text-white focus:outline-none"
+                >
+                <p id="pinError" class="hidden text-xs font-bold text-rose-400">الرمز غير صحيح، حاول مرة أخرى</p>
+                <button type="button" onclick="unlockSite()" class="w-full py-3 rounded-2xl bg-gradient-to-l from-sky-500 to-blue-600 hover:brightness-110 text-white font-black text-sm shadow-lg transition">
+                    دخول المنصة
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- الشريط العلوي -->
-    <header class="sticky top-0 z-30 border-b border-sky-400/15 bg-[#061226]/85 backdrop-blur-md">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
-            <div class="flex items-center gap-3.5">
-                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-400 to-blue-700 flex items-center justify-center text-white font-black text-base shadow-lg blue-glow">
+    <header class="sticky top-0 z-30 border-b border-sky-400/15 bg-[#061226]/90 backdrop-blur-md">
+        <div class="w-full px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <button type="button" onclick="toggleMobileSidebar()" class="lg:hidden w-10 h-10 rounded-xl bg-slate-800/80 border border-sky-400/20 text-sky-300 flex items-center justify-center">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-sky-400 to-blue-700 flex items-center justify-center text-white font-black text-sm shadow-lg blue-glow">
                     أصيل
                 </div>
                 <div>
-                    <h1 class="text-base sm:text-lg font-black tracking-tight text-white">منصة أصيل — حاسبة تنوّع باقات الخدمات</h1>
-                    <p class="text-[11px] text-sky-300/80">الوزن الكلي للمعيار: 15% (9% الباقات الفاخرة • 6% الباقات المتوسطة)</p>
+                    <h1 id="headerPageTitle" class="text-sm sm:text-base font-black tracking-tight text-white">حاسبة تنوّع باقات الخدمات</h1>
+                    <p id="headerPageSubtitle" class="text-[11px] text-sky-300/80">الوزن الكلي للمعيار: 15% (9% الباقات الفاخرة • 6% الباقات المتوسطة)</p>
                 </div>
             </div>
 
-            <button type="button" onclick="resetCalcInputs()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800/80 hover:bg-slate-700 text-sky-200 border border-sky-400/20 transition flex items-center gap-1.5">
-                <i class="fa-solid fa-rotate-left"></i>
-                <span>إعادة ضبط الأرقام</span>
-            </button>
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="lockSiteNow()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-400/30 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-lock"></i>
+                    <span>قفل</span>
+                </button>
+            </div>
         </div>
     </header>
 
-    <!-- المحتوى الرئيسي -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-7 space-y-6">
+    <!-- الهيكل الرئيسي: عمود جانبي على اليمين + مساحة العمل -->
+    <div class="flex-1 flex relative">
 
-        <!-- البطاقة الرئيسية للحاسبة -->
-        <section class="glass-card rounded-3xl p-5 sm:p-7 space-y-6">
-            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-sky-400/15 pb-4">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-400/30 text-sky-300 flex items-center justify-center text-lg">
-                        <i class="fa-solid fa-calculator"></i>
-                    </div>
-                    <div>
-                        <h2 class="text-base sm:text-lg font-black text-white">حاسبة تنوّع باقات الخدمات (يدوي)</h2>
-                        <p class="text-xs text-slate-400">أدخل أعداد المعتمرين لحساب النسب الفعلية وأداء الشركة في المعيار فوراً</p>
-                    </div>
+        <!-- خلفية إغلاق القائمة في الجوال -->
+        <div id="sidebarBackdrop" onclick="toggleMobileSidebar()" class="hidden fixed inset-0 z-30 bg-black/60 backdrop-blur-xs lg:hidden"></div>
+
+        <!-- القائمة الجانبية اليمنى (Sidebar) -->
+        <aside id="rightSidebar" class="fixed lg:static inset-y-0 right-0 z-40 w-72 shrink-0 bg-[#050F21]/95 lg:bg-[#050F21]/75 border-l border-sky-400/15 p-4 flex flex-col justify-between transition-transform duration-300 translate-x-full lg:translate-x-0">
+            <div class="space-y-5">
+                <div class="px-2 pt-1">
+                    <div class="text-[11px] font-extrabold text-sky-400/80 tracking-wider">أقسام المنصة</div>
                 </div>
-                <span class="px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
-                    الوزن الكلي: 15%
-                </span>
+
+                <nav class="space-y-2">
+                    <!-- الخيار الأول: حاسبة الباقات -->
+                    <button
+                        type="button"
+                        id="navBtn-calculator"
+                        onclick="switchSection('calculator')"
+                        class="nav-item w-full flex items-center justify-between px-4 py-3.5 rounded-2xl text-right font-extrabold text-xs bg-gradient-to-l from-sky-500/25 to-blue-600/20 text-white border border-sky-400/40 shadow-md transition"
+                    >
+                        <span class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-sky-500/20 text-sky-300 flex items-center justify-center">
+                                <i class="fa-solid fa-chart-pie"></i>
+                            </span>
+                            <span>حاسبة الباقات والتأشيرات</span>
+                        </span>
+                        <span class="text-[10px] px-2 py-0.5 rounded-md bg-sky-400/20 text-sky-200">15%</span>
+                    </button>
+
+                    <!-- الخيار الثاني: تعبئة الجداول -->
+                    <button
+                        type="button"
+                        id="navBtn-tables"
+                        onclick="switchSection('tables')"
+                        class="nav-item w-full flex items-center justify-between px-4 py-3.5 rounded-2xl text-right font-bold text-xs text-slate-300 hover:bg-slate-800/60 border border-transparent transition"
+                    >
+                        <span class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-300 flex items-center justify-center">
+                                <i class="fa-solid fa-table-list"></i>
+                            </span>
+                            <span>تعبئة الجداول</span>
+                        </span>
+                        <span class="text-[10px] px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300">16 عمود</span>
+                    </button>
+                </nav>
             </div>
 
-            <!-- خانات الإدخال الأربعة -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <!-- الباقات الفاخرة -->
-                <div class="rounded-2xl bg-[#07152B]/90 border border-amber-400/30 p-4 space-y-2.5">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-extrabold text-amber-300">الباقات الفاخرة</span>
-                        <span class="text-[11px] px-2 py-0.5 rounded-md bg-amber-400/15 text-amber-300 font-bold">وزن 9%</span>
-                    </div>
-                    <input id="inpLuxury" type="number" min="0" value="282" oninput="onManualInputChange()" class="w-full rounded-xl bg-[#040B1A] border border-slate-700 focus:border-amber-400 px-3.5 py-2.5 text-xl font-black text-white text-center focus:outline-none">
-                    <div class="flex items-center justify-between text-xs pt-1">
-                        <span class="text-slate-400">النسبة من الإجمالي:</span>
-                        <span id="luxRawPct" class="font-black text-amber-300">6.74%</span>
-                    </div>
+            <!-- بطاقة حالة الربط أسفل القائمة -->
+            <div class="rounded-2xl bg-[#07152B] border border-sky-400/15 p-3.5 space-y-2 text-[11px]">
+                <div class="flex items-center justify-between">
+                    <span class="text-slate-400 font-bold">وضع التشغيل:</span>
+                    <span class="text-emerald-400 font-extrabold flex items-center gap-1">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        متصل وجاهز
+                    </span>
                 </div>
-
-                <!-- الباقات المتوسطة -->
-                <div class="rounded-2xl bg-[#07152B]/90 border border-sky-400/30 p-4 space-y-2.5">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-extrabold text-sky-300">الباقات المتوسطة</span>
-                        <span class="text-[11px] px-2 py-0.5 rounded-md bg-sky-400/15 text-sky-300 font-bold">وزن 6%</span>
-                    </div>
-                    <input id="inpMedium" type="number" min="0" value="468" oninput="onManualInputChange()" class="w-full rounded-xl bg-[#040B1A] border border-slate-700 focus:border-sky-400 px-3.5 py-2.5 text-xl font-black text-white text-center focus:outline-none">
-                    <div class="flex items-center justify-between text-xs pt-1">
-                        <span class="text-slate-400">النسبة من الإجمالي:</span>
-                        <span id="medRawPct" class="font-black text-sky-300">11.18%</span>
-                    </div>
-                </div>
-
-                <!-- الباقات الاقتصادية -->
-                <div class="rounded-2xl bg-[#07152B]/90 border border-teal-400/30 p-4 space-y-2.5">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-extrabold text-teal-300">الباقات الاقتصادية</span>
-                        <span class="text-[11px] px-2 py-0.5 rounded-md bg-teal-400/15 text-teal-300 font-bold">مرجعي</span>
-                    </div>
-                    <input id="inpEconomy" type="number" min="0" value="36" oninput="onManualInputChange()" class="w-full rounded-xl bg-[#040B1A] border border-slate-700 focus:border-teal-400 px-3.5 py-2.5 text-xl font-black text-white text-center focus:outline-none">
-                    <div class="flex items-center justify-between text-xs pt-1">
-                        <span class="text-slate-400">النسبة من الإجمالي:</span>
-                        <span id="ecoRawPct" class="font-black text-teal-300">0.86%</span>
-                    </div>
-                </div>
-
-                <!-- إجمالي المعتمرين -->
-                <div class="rounded-2xl bg-[#07152B]/90 border border-indigo-400/35 p-4 space-y-2.5">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-extrabold text-indigo-300">إجمالي المعتمرين</span>
-                        <label class="inline-flex items-center gap-1 text-[11px] text-slate-300 cursor-pointer">
-                            <input id="autoSumToggle" type="checkbox" onchange="onAutoSumToggle()" class="rounded accent-sky-500">
-                            <span>جمع تلقائي</span>
-                        </label>
-                    </div>
-                    <input id="inpTotal" type="number" min="1" value="4187" oninput="calculateNusukPackages()" class="w-full rounded-xl bg-[#040B1A] border border-slate-700 focus:border-indigo-400 px-3.5 py-2.5 text-xl font-black text-white text-center focus:outline-none">
-                    <div class="flex items-center justify-between text-xs pt-1">
-                        <span class="text-slate-400">بدون باقات / أخرى:</span>
-                        <span id="noPkgInfo" class="font-bold text-slate-200">3,401 (81.23%)</span>
-                    </div>
-                </div>
+                <p class="text-slate-400 leading-relaxed">يدعم التعبئة اليدوية، اللصق الذكي من نسك مسار، والربط التلقائي مع قوقل شيت.</p>
             </div>
+        </aside>
 
-            <!-- لوحة النتائج والمؤشر الدائري -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center pt-2">
-                <!-- المؤشر الدائري لأداء الشركة -->
-                <div class="lg:col-span-4 rounded-2xl bg-[#061226]/90 border border-sky-400/20 p-5 flex flex-col items-center justify-center text-center">
-                    <div class="relative w-48 h-28 flex items-end justify-center overflow-hidden">
-                        <svg viewBox="0 0 200 110" class="w-full h-full">
-                            <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#1E293B" stroke-width="14" stroke-linecap="round" />
-                            <path id="gaugeArc" d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#10B981" stroke-width="14" stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="40" class="transition-all duration-500" />
-                        </svg>
-                        <div class="absolute bottom-1 text-center">
-                            <div id="totalScoreDisplay" class="text-2xl sm:text-3xl font-black text-white">12.74%</div>
+        <!-- منطقة المحتوى المتغيرة حسب الخيار -->
+        <main class="flex-1 min-w-0 px-4 sm:px-6 py-6 space-y-6">
+
+            <!-- ==================== القسم 1: حاسبة الباقات والتأشيرات ==================== -->
+            <div id="section-calculator" class="space-y-6">
+                <section class="glass-card rounded-3xl p-5 sm:p-7 space-y-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-sky-400/15 pb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-400/30 text-sky-300 flex items-center justify-center text-lg">
+                                <i class="fa-solid fa-calculator"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-base sm:text-lg font-black text-white">حاسبة تنوّع باقات الخدمات (يدوي)</h2>
+                                <p class="text-xs text-slate-400">أدخل أعداد المعتمرين لحساب النسب الفعلية وأداء الشركة في المعيار فوراً</p>
+                            </div>
                         </div>
-                    </div>
-                    <div class="text-xs font-bold text-slate-300 mt-1">أداء الشركة في هذا المعيار</div>
-                    <div class="text-[11px] font-extrabold text-emerald-400 mt-1">الوزن الكلي لهذا المعيار: 15%</div>
-                </div>
-
-                <!-- جدول تفاصيل المعيار الفرعي -->
-                <div class="lg:col-span-8 rounded-2xl bg-[#061226]/90 border border-sky-400/20 overflow-hidden">
-                    <table class="w-full text-xs text-center border-collapse">
-                        <thead class="bg-[#0B1F3A] text-slate-300 font-bold border-b border-sky-400/15">
-                            <tr>
-                                <th class="py-3 px-4 text-right">المعيار الفرعي</th>
-                                <th class="py-3 px-3">الوزن الفرعي</th>
-                                <th class="py-3 px-3">المستهدف المطلوب</th>
-                                <th class="py-3 px-3">نسبة الباقة الحالية</th>
-                                <th class="py-3 px-4">نسبة أداء الشركة</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-800/80">
-                            <tr class="hover:bg-sky-500/5 transition">
-                                <td class="py-3.5 px-4 text-right font-extrabold text-amber-300">
-                                    الباقات الفاخرة
-                                    <span class="block text-[11px] font-normal text-slate-400">المستهدف الكامل عند 9% من الإجمالي</span>
-                                </td>
-                                <td class="py-3.5 px-3 font-bold text-slate-200">9%</td>
-                                <td class="py-3.5 px-3 font-mono text-slate-300" id="luxTargetNeeded">377 معتمر (9%)</td>
-                                <td class="py-3.5 px-3 font-black text-amber-300" id="luxTableShare">6.74%</td>
-                                <td class="py-3.5 px-4 font-black text-emerald-400" id="luxEarnedScore">6.74%</td>
-                            </tr>
-                            <tr class="hover:bg-sky-500/5 transition">
-                                <td class="py-3.5 px-4 text-right font-extrabold text-sky-300">
-                                    الباقات المتوسطة
-                                    <span class="block text-[11px] font-normal text-slate-400">المستهدف الكامل عند 6% من الإجمالي</span>
-                                </td>
-                                <td class="py-3.5 px-3 font-bold text-slate-200">6%</td>
-                                <td class="py-3.5 px-3 font-mono text-slate-300" id="medTargetNeeded">252 معتمر (6%)</td>
-                                <td class="py-3.5 px-3 font-black text-sky-300" id="medTableShare">11.18%</td>
-                                <td class="py-3.5 px-4 font-black text-emerald-400" id="medEarnedScore">6.00%</td>
-                            </tr>
-                        </tbody>
-                    </table>
-
-                    <!-- شريط الحالة والمطلوب للوصول إلى 15% -->
-                    <div id="gapSummaryBar" class="px-4 py-3 bg-[#091A34] border-t border-sky-400/15 text-xs flex flex-wrap items-center justify-between gap-2">
-                        <span id="gapMessage" class="text-sky-200 font-bold">مطلوب 95 معتمر باقة فاخرة إضافية لتحقيق كامل الـ 15%</span>
-                        <span id="ecoFooterShare" class="text-slate-400">نسبة الباقات الاقتصادية: <strong class="text-teal-300">0.86%</strong></span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- حاسبة التأشيرات الجديدة لتقفيل النسبة -->
-            <div class="rounded-2xl bg-gradient-to-l from-[#081B36] to-[#0B2549] border border-sky-400/30 p-4 sm:p-5 space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-9 h-9 rounded-xl bg-sky-500/20 border border-sky-400/30 text-sky-300 flex items-center justify-center">
-                            <i class="fa-solid fa-passport"></i>
-                        </div>
-                        <div>
-                            <h3 class="text-sm font-black text-white">حاسبة التأشيرات الجديدة لتقفيل المعيار (15%)</h3>
-                            <p class="text-[11px] text-sky-200/75">اكتب عدد التأشيرات الجديدة المراد إصدارها وسنحسب لك التوزيع المطلوب من الفاخرة والمتوسطة</p>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="resetCalcInputs()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800/80 hover:bg-slate-700 text-sky-200 border border-sky-400/20 transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-rotate-left"></i>
+                                <span>إعادة ضبط</span>
+                            </button>
+                            <span class="px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
+                                الوزن الكلي: 15%
+                            </span>
                         </div>
                     </div>
 
-                    <div class="flex items-center gap-2">
-                        <label for="inpNewVisas" class="text-xs font-bold text-slate-200">عدد التأشيرات الجديدة:</label>
-                        <input
-                            id="inpNewVisas"
-                            type="number"
-                            min="0"
-                            value="500"
-                            oninput="calculateNusukPackages()"
-                            class="w-32 rounded-xl bg-[#040B1A] border border-sky-400/50 focus:border-sky-300 px-3 py-2 text-base font-black text-white text-center focus:outline-none"
-                        >
-                    </div>
-                </div>
+                    <!-- خانات الإدخال الأربعة -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                        <!-- الباقات الفاخرة -->
+                        <div class="rounded-2xl bg-[#07152B]/90 border border-amber-400/30 p-4 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-extrabold text-amber-300">الباقات الفاخرة</span>
+                                <span class="text-[11px] px-2 py-0.5 rounded-md bg-amber-400/15 text-amber-300 font-bold">وزن 9%</span>
+                            </div>
+                            <input id="inpLuxury" type="number" min="0" value="282" oninput="onManualInputChange()" class="w-full rounded-xl bg-[#040B1A] border border-slate-700 focus:border-amber-400 px-3.5 py-2.5 text-xl font-black text-white text-center focus:outline-none">
+                            <div class="flex items-center justify-between text-xs pt-1">
+                                <span class="text-slate-400">النسبة من الإجمالي:</span>
+                                <span id="luxRawPct" class="font-black text-amber-300">6.74%</span>
+                            </div>
+                        </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-                    <div class="rounded-xl bg-[#040B1A]/80 border border-slate-700/80 p-3.5 text-center space-y-1">
-                        <div class="text-[11px] text-slate-400 font-bold">الإجمالي الجديد بعد الإصدار</div>
-                        <div id="newTotalDisplay" class="text-xl font-black text-white font-mono">4,687</div>
-                        <div class="text-[10px] text-slate-400">الحالي + التأشيرات الجديدة</div>
+                        <!-- الباقات المتوسطة -->
+                        <div class="rounded-2xl bg-[#07152B]/90 border border-sky-400/30 p-4 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-extrabold text-sky-300">الباقات المتوسطة</span>
+                                <span class="text-[11px] px-2 py-0.5 rounded-md bg-sky-400/15 text-sky-300 font-bold">وزن 6%</span>
+                            </div>
+                            <input id="inpMedium" type="number" min="0" value="468" oninput="onManualInputChange()" class="w-full rounded-xl bg-[#040B1A] border border-slate-700 focus:border-sky-400 px-3.5 py-2.5 text-xl font-black text-white text-center focus:outline-none">
+                            <div class="flex items-center justify-between text-xs pt-1">
+                                <span class="text-slate-400">النسبة من الإجمالي:</span>
+                                <span id="medRawPct" class="font-black text-sky-300">11.18%</span>
+                            </div>
+                        </div>
+
+                        <!-- الباقات الاقتصادية -->
+                        <div class="rounded-2xl bg-[#07152B]/90 border border-teal-400/30 p-4 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-extrabold text-teal-300">الباقات الاقتصادية</span>
+                                <span class="text-[11px] px-2 py-0.5 rounded-md bg-teal-400/15 text-teal-300 font-bold">مرجعي</span>
+                            </div>
+                            <input id="inpEconomy" type="number" min="0" value="36" oninput="onManualInputChange()" class="w-full rounded-xl bg-[#040B1A] border border-slate-700 focus:border-teal-400 px-3.5 py-2.5 text-xl font-black text-white text-center focus:outline-none">
+                            <div class="flex items-center justify-between text-xs pt-1">
+                                <span class="text-slate-400">النسبة من الإجمالي:</span>
+                                <span id="ecoRawPct" class="font-black text-teal-300">0.86%</span>
+                            </div>
+                        </div>
+
+                        <!-- إجمالي المعتمرين -->
+                        <div class="rounded-2xl bg-[#07152B]/90 border border-indigo-400/35 p-4 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-extrabold text-indigo-300">إجمالي المعتمرين</span>
+                                <label class="inline-flex items-center gap-1 text-[11px] text-slate-300 cursor-pointer">
+                                    <input id="autoSumToggle" type="checkbox" onchange="onAutoSumToggle()" class="rounded accent-sky-500">
+                                    <span>جمع تلقائي</span>
+                                </label>
+                            </div>
+                            <input id="inpTotal" type="number" min="1" value="4187" oninput="calculateNusukPackages()" class="w-full rounded-xl bg-[#040B1A] border border-slate-700 focus:border-indigo-400 px-3.5 py-2.5 text-xl font-black text-white text-center focus:outline-none">
+                            <div class="flex items-center justify-between text-xs pt-1">
+                                <span class="text-slate-400">بدون باقات / أخرى:</span>
+                                <span id="noPkgInfo" class="font-bold text-slate-200">3,401 (81.23%)</span>
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="rounded-xl bg-[#040B1A]/80 border border-amber-400/30 p-3.5 text-center space-y-1">
-                        <div class="text-[11px] text-amber-300 font-extrabold">المطلوب من الجديدة (فاخرة)</div>
-                        <div id="newReqLux" class="text-xl font-black text-amber-300 font-mono">140 تأشيرة</div>
-                        <div id="newReqLuxNote" class="text-[10px] text-slate-400">لتحقيق 9% من الإجمالي الجديد</div>
+                    <!-- لوحة النتائج والمؤشر الدائري -->
+                    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-center pt-2">
+                        <div class="xl:col-span-4 rounded-2xl bg-[#061226]/90 border border-sky-400/20 p-5 flex flex-col items-center justify-center text-center">
+                            <div class="relative w-48 h-28 flex items-end justify-center overflow-hidden">
+                                <svg viewBox="0 0 200 110" class="w-full h-full">
+                                    <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#1E293B" stroke-width="14" stroke-linecap="round" />
+                                    <path id="gaugeArc" d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#10B981" stroke-width="14" stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="40" class="transition-all duration-500" />
+                                </svg>
+                                <div class="absolute bottom-1 text-center">
+                                    <div id="totalScoreDisplay" class="text-2xl sm:text-3xl font-black text-white">12.74%</div>
+                                </div>
+                            </div>
+                            <div class="text-xs font-bold text-slate-300 mt-1">أداء الشركة في هذا المعيار</div>
+                            <div class="text-[11px] font-extrabold text-emerald-400 mt-1">الوزن الكلي لهذا المعيار: 15%</div>
+                        </div>
+
+                        <div class="xl:col-span-8 rounded-2xl bg-[#061226]/90 border border-sky-400/20 overflow-x-auto">
+                            <table class="w-full text-xs text-center border-collapse">
+                                <thead class="bg-[#0B1F3A] text-slate-300 font-bold border-b border-sky-400/15">
+                                    <tr>
+                                        <th class="py-3 px-4 text-right">المعيار الفرعي</th>
+                                        <th class="py-3 px-3">الوزن الفرعي</th>
+                                        <th class="py-3 px-3">المستهدف المطلوب</th>
+                                        <th class="py-3 px-3">نسبة الباقة الحالية</th>
+                                        <th class="py-3 px-4">نسبة أداء الشركة</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-800/80">
+                                    <tr class="hover:bg-sky-500/5 transition">
+                                        <td class="py-3.5 px-4 text-right font-extrabold text-amber-300">
+                                            الباقات الفاخرة
+                                            <span class="block text-[11px] font-normal text-slate-400">المستهدف الكامل عند 9% من الإجمالي</span>
+                                        </td>
+                                        <td class="py-3.5 px-3 font-bold text-slate-200">9%</td>
+                                        <td class="py-3.5 px-3 font-mono text-slate-300" id="luxTargetNeeded">377 معتمر (9%)</td>
+                                        <td class="py-3.5 px-3 font-black text-amber-300" id="luxTableShare">6.74%</td>
+                                        <td class="py-3.5 px-4 font-black text-emerald-400" id="luxEarnedScore">6.74%</td>
+                                    </tr>
+                                    <tr class="hover:bg-sky-500/5 transition">
+                                        <td class="py-3.5 px-4 text-right font-extrabold text-sky-300">
+                                            الباقات المتوسطة
+                                            <span class="block text-[11px] font-normal text-slate-400">المستهدف الكامل عند 6% من الإجمالي</span>
+                                        </td>
+                                        <td class="py-3.5 px-3 font-bold text-slate-200">6%</td>
+                                        <td class="py-3.5 px-3 font-mono text-slate-300" id="medTargetNeeded">252 معتمر (6%)</td>
+                                        <td class="py-3.5 px-3 font-black text-sky-300" id="medTableShare">11.18%</td>
+                                        <td class="py-3.5 px-4 font-black text-emerald-400" id="medEarnedScore">6.00%</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <div id="gapSummaryBar" class="px-4 py-3 bg-[#091A34] border-t border-sky-400/15 text-xs flex flex-wrap items-center justify-between gap-2">
+                                <span id="gapMessage" class="text-sky-200 font-bold">مطلوب 95 معتمر باقة فاخرة إضافية لتحقيق كامل الـ 15%</span>
+                                <span id="ecoFooterShare" class="text-slate-400">نسبة الباقات الاقتصادية: <strong class="text-teal-300">0.86%</strong></span>
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="rounded-xl bg-[#040B1A]/80 border border-sky-400/30 p-3.5 text-center space-y-1">
-                        <div class="text-[11px] text-sky-300 font-extrabold">المطلوب من الجديدة (متوسطة)</div>
-                        <div id="newReqMed" class="text-xl font-black text-sky-300 font-mono">0 تأشيرة</div>
-                        <div id="newReqMedNote" class="text-[10px] text-slate-400">لتحقيق 6% من الإجمالي الجديد</div>
-                    </div>
+                    <!-- حاسبة التأشيرات الجديدة لتقفيل النسبة -->
+                    <div class="rounded-2xl bg-gradient-to-l from-[#081B36] to-[#0B2549] border border-sky-400/30 p-4 sm:p-5 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-9 h-9 rounded-xl bg-sky-500/20 border border-sky-400/30 text-sky-300 flex items-center justify-center">
+                                    <i class="fa-solid fa-passport"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-sm font-black text-white">حاسبة التأشيرات الجديدة لتقفيل المعيار (15%)</h3>
+                                    <p class="text-[11px] text-sky-200/75">اكتب عدد التأشيرات الجديدة المراد إصدارها وسنحسب لك التوزيع المطلوب من الفاخرة والمتوسطة</p>
+                                </div>
+                            </div>
 
-                    <div id="newRemainingBox" class="rounded-xl bg-[#040B1A]/80 border border-emerald-400/30 p-3.5 text-center space-y-1">
-                        <div class="text-[11px] text-emerald-300 font-extrabold">المتبقي (اقتصادية / بدون باقة)</div>
-                        <div id="newRemNormal" class="text-xl font-black text-emerald-300 font-mono">360 تأشيرة</div>
-                        <div id="newRemStatus" class="text-[10px] text-emerald-400 font-bold">يكفي لتقفيل الـ 15% بالكامل</div>
+                            <div class="flex items-center gap-2">
+                                <label for="inpNewVisas" class="text-xs font-bold text-slate-200">عدد التأشيرات الجديدة:</label>
+                                <input
+                                    id="inpNewVisas"
+                                    type="number"
+                                    min="0"
+                                    value="500"
+                                    oninput="calculateNusukPackages()"
+                                    class="w-32 rounded-xl bg-[#040B1A] border border-sky-400/50 focus:border-sky-300 px-3 py-2 text-base font-black text-white text-center focus:outline-none"
+                                >
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+                            <div class="rounded-xl bg-[#040B1A]/80 border border-slate-700/80 p-3.5 text-center space-y-1">
+                                <div class="text-[11px] text-slate-400 font-bold">الإجمالي الجديد بعد الإصدار</div>
+                                <div id="newTotalDisplay" class="text-xl font-black text-white font-mono">4,687</div>
+                                <div class="text-[10px] text-slate-400">الحالي + التأشيرات الجديدة</div>
+                            </div>
+
+                            <div class="rounded-xl bg-[#040B1A]/80 border border-amber-400/30 p-3.5 text-center space-y-1">
+                                <div class="text-[11px] text-amber-300 font-extrabold">المطلوب من الجديدة (فاخرة)</div>
+                                <div id="newReqLux" class="text-xl font-black text-amber-300 font-mono">140 تأشيرة</div>
+                                <div id="newReqLuxNote" class="text-[10px] text-slate-400">لتحقيق 9% من الإجمالي الجديد</div>
+                            </div>
+
+                            <div class="rounded-xl bg-[#040B1A]/80 border border-sky-400/30 p-3.5 text-center space-y-1">
+                                <div class="text-[11px] text-sky-300 font-extrabold">المطلوب من الجديدة (متوسطة)</div>
+                                <div id="newReqMed" class="text-xl font-black text-sky-300 font-mono">0 تأشيرة</div>
+                                <div id="newReqMedNote" class="text-[10px] text-slate-400">لتحقيق 6% من الإجمالي الجديد</div>
+                            </div>
+
+                            <div id="newRemainingBox" class="rounded-xl bg-[#040B1A]/80 border border-emerald-400/30 p-3.5 text-center space-y-1">
+                                <div class="text-[11px] text-emerald-300 font-extrabold">المتبقي (اقتصادية / بدون باقة)</div>
+                                <div id="newRemNormal" class="text-xl font-black text-emerald-300 font-mono">360 تأشيرة</div>
+                                <div id="newRemStatus" class="text-[10px] text-emerald-400 font-bold">يكفي لتقفيل الـ 15% بالكامل</div>
+                            </div>
+                        </div>
                     </div>
-                </div>
+                </section>
             </div>
-        </section>
 
-    </main>
+            <!-- ==================== القسم 2: تعبئة الجداول ==================== -->
+            <div id="section-tables" class="hidden space-y-6">
+                <section class="glass-card rounded-3xl p-5 sm:p-7 space-y-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-sky-400/15 pb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 flex items-center justify-center text-lg">
+                                <i class="fa-solid fa-table-list"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-base sm:text-lg font-black text-white">تعبئة الجداول — والربط مع قوقل شيت</h2>
+                                <p class="text-xs text-slate-400">اختر طريقة التعبئة المناسبة (ربط تلقائي على قوقل شيت أو تعبئة يدوية)</p>
+                            </div>
+                        </div>
+
+                        <!-- مبدّل وضع التعبئة -->
+                        <div class="flex items-center gap-2 bg-[#040B1A] p-1.5 rounded-2xl border border-sky-400/20">
+                            <button
+                                type="button"
+                                id="modeBtn-sheets"
+                                onclick="setTableMode('sheets')"
+                                class="px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 transition flex items-center gap-1.5"
+                            >
+                                <i class="fa-solid fa-cloud-arrow-up"></i>
+                                <span>ربط تلقائي بقوقل شيت</span>
+                            </button>
+                            <button
+                                type="button"
+                                id="modeBtn-manual"
+                                onclick="setTableMode('manual')"
+                                class="px-4 py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white border border-transparent transition flex items-center gap-1.5"
+                            >
+                                <i class="fa-solid fa-pen-to-square"></i>
+                                <span>تعبئة يدوية</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- لوحة إعدادات الربط التلقائي مع قوقل شيت -->
+                    <div id="tablePanel-sheets" class="rounded-2xl bg-[#07152B]/90 border border-emerald-400/25 p-4 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="text-xs font-extrabold text-emerald-300 flex items-center gap-2">
+                                <i class="fa-solid fa-link"></i>
+                                <span>رابط تطبيق الويب (Google Apps Script Web App URL)</span>
+                            </div>
+                            <span id="sheetSyncStatus" class="text-[11px] px-3 py-1 rounded-full bg-slate-800 text-slate-300 font-bold">
+                                جاهز للربط أو النسخ المباشر
+                            </span>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <input
+                                id="googleSheetWebhookInput"
+                                type="url"
+                                placeholder="https://script.google.com/macros/s/...../exec"
+                                class="flex-1 rounded-xl bg-[#040B1A] border border-slate-700 focus:border-emerald-400 px-4 py-2 text-xs text-white font-mono focus:outline-none"
+                            >
+                            <button type="button" onclick="saveGoogleSheetUrl()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs transition shrink-0">
+                                حفظ رابط الشيت
+                            </button>
+                            <button type="button" onclick="pushLatestBatchToGoogleSheet()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-extrabold text-xs transition shrink-0 flex items-center gap-1.5">
+                                <i class="fa-solid fa-paper-plane"></i>
+                                <span>ترحيل للشيت الآن</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- لوحة التعبئة اليدوية -->
+                    <div id="tablePanel-manual" class="hidden rounded-2xl bg-[#07152B]/90 border border-sky-400/25 p-4">
+                        <div class="text-xs font-extrabold text-sky-300 flex items-center gap-2">
+                            <i class="fa-solid fa-keyboard"></i>
+                            <span>وضع التعبئة اليدوية والنسخ المباشر — يمكنك تعديل أي خلية في الجدول بالضغط عليها مباشرة</span>
+                        </div>
+                    </div>
+
+                    <!-- شريط إعدادات الإدخال السريع (منشئ البيانات + الشركة + اللصق الذكي) -->
+                    <div class="rounded-2xl bg-[#07152B]/95 border border-sky-400/25 p-4 sm:p-5 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-2 font-extrabold text-white text-sm">
+                                <span class="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 flex items-center justify-center">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                </span>
+                                <span>اللصق الذكي من نسك مسار (Ctrl+V)</span>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-3">
+                                <!-- مربع اسم منشئ البيانات -->
+                                <div class="flex items-center gap-2 bg-[#040B1A] border border-amber-400/40 rounded-xl px-3 py-1.5">
+                                    <label for="inpDataCreator" class="text-xs font-extrabold text-amber-300 whitespace-nowrap">
+                                        <i class="fa-solid fa-user-pen ml-1"></i>منشئ البيانات:
+                                    </label>
+                                    <input
+                                        id="inpDataCreator"
+                                        type="text"
+                                        value="اصيل"
+                                        oninput="saveDataCreatorName()"
+                                        placeholder="اكتب اسمك هنا..."
+                                        class="w-32 bg-transparent text-xs font-black text-white focus:outline-none border-b border-amber-400/40 focus:border-amber-300 px-1 py-0.5"
+                                    >
+                                </div>
+
+                                <!-- اختيار الشركة الافتراضية -->
+                                <div class="flex items-center gap-2 bg-[#040B1A] border border-sky-400/30 rounded-xl px-3 py-1.5">
+                                    <label for="inpDefaultCompany" class="text-xs font-bold text-sky-300 whitespace-nowrap">الشركة:</label>
+                                    <input
+                                        id="inpDefaultCompany"
+                                        type="text"
+                                        value="الموحدين"
+                                        class="w-28 bg-transparent text-xs font-black text-white focus:outline-none border-b border-sky-400/40 focus:border-sky-300 px-1 py-0.5"
+                                    >
+                                </div>
+
+                                <span id="pasteStatusBadge" class="bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 px-3 py-1.5 rounded-full text-[11px] font-bold">
+                                    جاهز للصق البرنامج
+                                </span>
+                            </div>
+                        </div>
+
+                        <textarea
+                            id="nusukProgramTextarea"
+                            rows="4"
+                            onpaste="handleNusukProgramPaste(event)"
+                            placeholder="انسخ صفحة البرنامج من نسك مسار والصقها هنا (Ctrl+V)... سيتم استخراج المحطات والفنادق والمنافذ وتسجيل اسم منشئ البيانات وتصنيف الباقة ونسخها تلقائياً"
+                            class="w-full rounded-xl bg-[#040B1A] border border-slate-700 focus:border-sky-400 p-3.5 text-xs text-slate-100 leading-relaxed focus:outline-none transition"
+                        ></textarea>
+
+                        <!-- أزرار التحكم بالجدول -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                            <div class="flex flex-wrap items-center gap-2 text-xs">
+                                <button type="button" onclick="reparseProgramTextarea()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-bolt"></i>
+                                    <span>تحليل النص الآن</span>
+                                </button>
+                                <button type="button" onclick="addEmptyManualRow()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-200 border border-sky-400/25 font-bold transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-plus"></i>
+                                    <span>إضافة سطر يدوي</span>
+                                </button>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-2 text-xs">
+                                <button type="button" onclick="copyLatestBatchTsv()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-extrabold transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-copy"></i>
+                                    <span>نسخ آخر دفعة (16 عمود)</span>
+                                </button>
+                                <button type="button" onclick="copyAllRowsTsv()" class="px-3.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-200 border border-sky-400/30 font-bold transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-table"></i>
+                                    <span>نسخ كل الجدول</span>
+                                </button>
+                                <button type="button" onclick="clearDispatchTable()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-400/30 font-bold transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                    <span>تفريغ الجدول</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- جدول المجموعات والتفويج بالـ 16 عمود المعتمدين -->
+                    <div class="rounded-2xl border border-sky-400/25 overflow-x-auto bg-[#040B1A]">
+                        <table class="w-full text-xs text-center border-collapse">
+                            <thead class="bg-[#144532] text-white font-extrabold">
+                                <tr>
+                                    <th class="py-3 px-2.5 border border-emerald-800/70 whitespace-nowrap">التاريخ</th>
+                                    <th class="py-3 px-2.5 border border-emerald-800/70 whitespace-nowrap">الشركة</th>
+                                    <th class="py-3 px-2.5 border border-emerald-800/70 whitespace-nowrap">الوكالة</th>
+                                    <th class="py-3 px-2.5 border border-emerald-800/70 whitespace-nowrap">الوكيل الفرعي</th>
+                                    <th class="py-3 px-2.5 border border-emerald-800/70 whitespace-nowrap">الدولة</th>
+                                    <th class="py-3 px-2.5 border border-emerald-800/70 whitespace-nowrap">العدد</th>
+                                    <th class="py-3 px-2.5 border border-emerald-800/70 whitespace-nowrap">رقم المجموعة</th>
+                                    <th class="py-3 px-2.5 border border-emerald-800/70 whitespace-nowrap">نوع الحركة</th>
+                                    <th class="py-3 px-2.5 border border-emerald-800/70 whitespace-nowrap">رقم الرحلة</th>
+                                    <th class="py-3 px-2.5 border border-emerald-800/70 whitespace-nowrap">المنفذ</th>
+                                    <th class="py-3 px-2.5 border border-emerald-800/70 whitespace-nowrap">من</th>
+                                    <th class="py-3 px-2.5 border border-emerald-800/70 whitespace-nowrap">الى</th>
+                                    <th class="py-3 px-2.5 border border-emerald-800/70 whitespace-nowrap">رقم التفويج</th>
+                                    <th class="py-3 px-2.5 border border-emerald-800/70 whitespace-nowrap">نوع الباقة</th>
+                                    <th class="py-3 px-2.5 border border-emerald-800/70 whitespace-nowrap">منشئ البرنامج</th>
+                                    <th class="py-3 px-2.5 border border-emerald-800/70 whitespace-nowrap">منشئ البيانات</th>
+                                    <th class="py-3 px-2 border border-emerald-800/70 whitespace-nowrap">حذف</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dispatchRowsBody"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- إشعارات سريعة -->
+    <div id="portalToastBox" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 max-w-sm"></div>
 
     <script>
+        // غيّر الرمز السري من هنا متى ما أردت
+        const SITE_ACCESS_PIN = '4490';
+        const SESSION_UNLOCK_KEY = 'ASEEL_PORTAL_UNLOCKED';
+        const SHEET_URL_KEY = 'ASEEL_GOOGLE_SHEET_WEBHOOK';
+        const DATA_CREATOR_KEY = 'ASEEL_DATA_CREATOR_NAME';
+        const TABLE_ROWS_KEY = 'ASEEL_DISPATCH_TABLE_V1';
+
+        let dispatchRows = [];
+        let lastBatchLength = 3;
+
+        // إدارة شاشة القفل
+        function checkLockState() {
+            const lockEl = document.getElementById('lockScreen');
+            if (!lockEl) return;
+            try {
+                if (sessionStorage.getItem(SESSION_UNLOCK_KEY) === '1') {
+                    lockEl.classList.add('hidden');
+                } else {
+                    lockEl.classList.remove('hidden');
+                }
+            } catch (e) {
+                lockEl.classList.remove('hidden');
+            }
+        }
+
+        function unlockSite() {
+            const inp = document.getElementById('pinInput');
+            const err = document.getElementById('pinError');
+            const lockEl = document.getElementById('lockScreen');
+            const val = String(inp?.value || '').trim();
+            if (val === SITE_ACCESS_PIN) {
+                if (err) err.classList.add('hidden');
+                if (inp) inp.value = '';
+                try {
+                    sessionStorage.setItem(SESSION_UNLOCK_KEY, '1');
+                } catch (e) {}
+                if (lockEl) lockEl.classList.add('hidden');
+            } else {
+                if (err) err.classList.remove('hidden');
+            }
+        }
+
+        function lockSiteNow() {
+            try {
+                sessionStorage.removeItem(SESSION_UNLOCK_KEY);
+            } catch (e) {}
+            const lockEl = document.getElementById('lockScreen');
+            if (lockEl) lockEl.classList.remove('hidden');
+            const inp = document.getElementById('pinInput');
+            if (inp) {
+                inp.value = '';
+                setTimeout(() => inp.focus(), 50);
+            }
+        }
+
+        // التنقل بين الأقسام والقائمة الجانبية
+        function toggleMobileSidebar() {
+            const sidebar = document.getElementById('rightSidebar');
+            const backdrop = document.getElementById('sidebarBackdrop');
+            if (!sidebar || !backdrop) return;
+            const isClosed = sidebar.classList.contains('translate-x-full');
+            if (isClosed) {
+                sidebar.classList.remove('translate-x-full');
+                backdrop.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('translate-x-full');
+                backdrop.classList.add('hidden');
+            }
+        }
+
+        function switchSection(sectionKey) {
+            const secCalc = document.getElementById('section-calculator');
+            const secTables = document.getElementById('section-tables');
+            const btnCalc = document.getElementById('navBtn-calculator');
+            const btnTables = document.getElementById('navBtn-tables');
+            const titleEl = document.getElementById('headerPageTitle');
+            const subEl = document.getElementById('headerPageSubtitle');
+
+            const activeClasses = 'nav-item w-full flex items-center justify-between px-4 py-3.5 rounded-2xl text-right font-extrabold text-xs bg-gradient-to-l from-sky-500/25 to-blue-600/20 text-white border border-sky-400/40 shadow-md transition';
+            const inactiveClasses = 'nav-item w-full flex items-center justify-between px-4 py-3.5 rounded-2xl text-right font-bold text-xs text-slate-300 hover:bg-slate-800/60 border border-transparent transition';
+
+            if (sectionKey === 'tables') {
+                if (secCalc) secCalc.classList.add('hidden');
+                if (secTables) secTables.classList.remove('hidden');
+                if (btnCalc) btnCalc.className = inactiveClasses;
+                if (btnTables) btnTables.className = activeClasses;
+                if (titleEl) titleEl.textContent = 'تعبئة الجداول — والربط مع قوقل شيت';
+                if (subEl) subEl.textContent = 'اللصق الذكي من نسك مسار (16 عمود) مع تسجيل منشئ البيانات وترحيل قوقل شيت';
+            } else {
+                if (secTables) secTables.classList.add('hidden');
+                if (secCalc) secCalc.classList.remove('hidden');
+                if (btnTables) btnTables.className = inactiveClasses;
+                if (btnCalc) btnCalc.className = activeClasses;
+                if (titleEl) titleEl.textContent = 'حاسبة تنوّع باقات الخدمات';
+                if (subEl) subEl.textContent = 'الوزن الكلي للمعيار: 15% (9% الباقات الفاخرة • 6% الباقات المتوسطة)';
+            }
+
+            const sidebar = document.getElementById('rightSidebar');
+            const backdrop = document.getElementById('sidebarBackdrop');
+            if (sidebar && !sidebar.classList.contains('translate-x-full') && window.innerWidth < 1024) {
+                sidebar.classList.add('translate-x-full');
+                if (backdrop) backdrop.classList.add('hidden');
+            }
+        }
+
+        function setTableMode(mode) {
+            const pSheets = document.getElementById('tablePanel-sheets');
+            const pManual = document.getElementById('tablePanel-manual');
+            const bSheets = document.getElementById('modeBtn-sheets');
+            const bManual = document.getElementById('modeBtn-manual');
+
+            if (mode === 'manual') {
+                if (pSheets) pSheets.classList.add('hidden');
+                if (pManual) pManual.classList.remove('hidden');
+                if (bManual) bManual.className = 'px-4 py-2 rounded-xl text-xs font-extrabold bg-sky-500/20 text-sky-300 border border-sky-400/40 transition flex items-center gap-1.5';
+                if (bSheets) bSheets.className = 'px-4 py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white border border-transparent transition flex items-center gap-1.5';
+            } else {
+                if (pManual) pManual.classList.add('hidden');
+                if (pSheets) pSheets.classList.remove('hidden');
+                if (bSheets) bSheets.className = 'px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 transition flex items-center gap-1.5';
+                if (bManual) bManual.className = 'px-4 py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white border border-transparent transition flex items-center gap-1.5';
+            }
+        }
+
+        // إعدادات قوقل شيت ومنشئ البيانات
+        function saveGoogleSheetUrl() {
+            const url = String(document.getElementById('googleSheetWebhookInput')?.value || '').trim();
+            const statusEl = document.getElementById('sheetSyncStatus');
+            try {
+                localStorage.setItem(SHEET_URL_KEY, url);
+            } catch (e) {}
+            if (statusEl) {
+                if (url) {
+                    statusEl.textContent = 'تم حفظ رابط قوقل شيت بنجاح';
+                    statusEl.className = 'text-[11px] px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-bold';
+                } else {
+                    statusEl.textContent = 'الرابط فارغ';
+                    statusEl.className = 'text-[11px] px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 font-bold';
+                }
+            }
+        }
+
+        function saveDataCreatorName() {
+            const val = String(document.getElementById('inpDataCreator')?.value || '').trim();
+            try {
+                localStorage.setItem(DATA_CREATOR_KEY, val);
+            } catch (e) {}
+        }
+
+        function getCurrentDataCreator() {
+            const val = String(document.getElementById('inpDataCreator')?.value || '').trim();
+            return val || 'اصيل';
+        }
+
+        function showPortalToast(msg, tone = 'info') {
+            const box = document.getElementById('portalToastBox');
+            if (!box) return;
+            const palette = {
+                info: 'bg-slate-900 text-white border-sky-400/40',
+                success: 'bg-emerald-900 text-emerald-100 border-emerald-400/50',
+                error: 'bg-rose-900 text-rose-100 border-rose-400/50'
+            };
+            const el = document.createElement('div');
+            el.className = `px-4 py-3 rounded-xl border text-xs font-bold shadow-xl transition ${palette[tone] || palette.info}`;
+            el.textContent = msg;
+            box.appendChild(el);
+            setTimeout(() => el.remove(), 3500);
+        }
+
+        function escapeCellHtml(v) {
+            return String(v ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function normalizeDateSlash(raw) {
+            const str = String(raw || '').trim();
+            const m = str.match(/(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/) ||
+                      str.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+            if (!m) return '';
+            if (m[1].length === 4) {
+                return `${m[1]}/${String(m[2]).padStart(2, '0')}/${String(m[3]).padStart(2, '0')}`;
+            }
+            return `${m[3]}/${String(m[2]).padStart(2, '0')}/${String(m[1]).padStart(2, '0')}`;
+        }
+
+        function classifyPackageTier(price, nights) {
+            const p = Number(price) || 0;
+            const n = Number(nights) || 0;
+            if (p <= 0) return 'بدون باقات';
+            const rate = n > 0 ? (p / n) : p;
+            if (rate >= 355) return 'فاخر';
+            if (rate >= 255 && rate <= 354.9999) return 'متوسط';
+            return 'بدون باقات';
+        }
+
+        function sanitizeHotelLabel(raw) {
+            return String(raw || '')
+                .replace(/^(?:الاسم\s*المسجل\s*في\s*الترخيص|الاسم\s*التجاري|شركة|مؤسسة|لإدارة|وتشغيل)\s*/gi, '')
+                .replace(/\s*(?:تاريخ\s*الدخول|تاريخ\s*المغادرة|عدد\s*الاسرة|مدة\s*الاقامة|خدمة\s*الإعاشة|السعر|الاجراءات).*$/gi, '')
+                .replace(/[-–—\s]*\d{1,4}(?:[\/\-]\d{1,4})*.*$/g, '')
+                .replace(/^[-–—\s]+|[-–—\s]+$/g, '')
+                .replace(/\s{2,}/g, ' ')
+                .trim();
+        }
+
+        function parseNusukTextToRows(rawText) {
+            const text = String(rawText || '');
+            const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+
+            const groupMatch = text.match(/رقم\s*المجموعة[^\d]*(\d{8,16})/i) ||
+                               text.match(/\b(48\d{8,12})\b/) ||
+                               text.match(/\b(\d{10,14})\b/);
+            const opNo = groupMatch ? groupMatch[1] : '';
+
+            let count = 1;
+            const countMatch = text.match(/إجمالي\s*عدد\s*المعتمرين\s*داخل\s*المجموعة\s*هو\s*(\d+)/i) ||
+                               text.match(/عدد\s*المعتمرين[^\d]*(\d+)/i);
+            if (countMatch) count = Math.max(1, Number(countMatch[1]) || 1);
+
+            let agent = '';
+            for (let i = 0; i < lines.length; i++) {
+                if (/^(?:الوكلاء\s*الخارجين|الوكيل\s*الخارجي|اسم\s*الوكيل|الوكالة)$/i.test(lines[i])) {
+                    for (let j = i + 1; j < Math.min(lines.length, i + 4); j++) {
+                        if (lines[j] && !/لا\s*يوجد|الجنسية|الدولة|مسار\s*الرحلة/i.test(lines[j])) {
+                            agent = lines[j];
+                            break;
+                        }
+                    }
+                    if (agent) break;
+                }
+            }
+
+            let country = '';
+            const countryInline = text.match(/(?:الدولة|الجنسية)[:\s\-]+([^\n\t|]+)/i);
+            if (countryInline && !/لا\s*يوجد|الوكلاء/i.test(countryInline[1])) {
+                country = countryInline[1].trim();
+            } else {
+                const routeCountry = text.match(/\b(العراق|الأردن|الاردن|مصر|ميانمار|باكستان|الهند|إندونيسيا|تركيا|الجزائر|المغرب|تونس|السودان|اليمن|سوريا|لبنان|فلسطين|الكويت|الإمارات|البحرين|قطر|عمان)\s*[،,]/);
+                if (routeCountry) country = routeCountry[1].trim();
+            }
+
+            const progStartMatch = text.match(/تاريخ\s*بداية\s*البرنامج[^\d]*(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4}|\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2})/i);
+            const progEndMatch = text.match(/تاريخ\s*نهاية\s*البرنامج[^\d]*(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4}|\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2})/i);
+            const progStartDate = progStartMatch ? normalizeDateSlash(progStartMatch[1]) : '';
+            const progEndDate = progEndMatch ? normalizeDateSlash(progEndMatch[1]) : '';
+
+            const stays = [];
+            let currentStay = null;
+            let skipExtra = false;
+            let hasHosting = false;
+            const hotelRates = [];
+            const totalPrices = [];
+            const totalNights = [];
+
+            function openStay(type, startD, endD) {
+                const s = { type, start: startD || '', end: endD || '', hotels: [] };
+                stays.push(s);
+                currentStay = s;
+                skipExtra = false;
+                return s;
+            }
+
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i];
+
+                if (/^(?:الخدمات\s*الإثرائية|الخدمات\s*الإضافية|وسائل\s*النقل|السعر\s*الإجمالى)/i.test(line)) {
+                    skipExtra = true;
+                    continue;
+                }
+                if (/^الفنادق$/i.test(line)) {
+                    skipExtra = false;
+                    continue;
+                }
+
+                const cityMatch =
+                    line.match(/^(مكة(?:\s*المكرمة)?|المدينة(?:\s*المنورة)?)\s*(?:(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4}|\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2})\s*[-–—]\s*(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4}|\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2}))?$/i) ||
+                    line.match(/^(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4}|\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2})\s*[-–—]\s*(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4}|\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2})\s*(مكة(?:\s*المكرمة)?|المدينة(?:\s*المنورة)?)$/i);
+
+                if (cityMatch) {
+                    const dateFirst = /^\d/.test(cityMatch[1]);
+                    const cityRaw = dateFirst ? cityMatch[3] : cityMatch[1];
+                    const d1 = dateFirst ? cityMatch[1] : cityMatch[2];
+                    const d2 = dateFirst ? cityMatch[2] : cityMatch[3];
+                    let sDate = d1 ? normalizeDateSlash(d1) : '';
+                    let eDate = d2 ? normalizeDateSlash(d2) : '';
+
+                    if ((!sDate || !eDate) && lines[i + 1]) {
+                        const nxt = lines[i + 1].match(/^(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4}|\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2})\s*[-–—]\s*(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4}|\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2})$/);
+                        if (nxt) {
+                            sDate = normalizeDateSlash(nxt[1]);
+                            eDate = normalizeDateSlash(nxt[2]);
+                        }
+                    }
+                    openStay(/^مكة/i.test(cityRaw) ? 'makkah' : 'madinah', sDate, eDate);
+                    continue;
+                }
+
+                if (/^(?:السكن|اسم\s*الفندق\s*\/\s*المستضيف|رقم\s*المستضيف)$/i.test(line)) {
+                    hasHosting = true;
+                    skipExtra = false;
+                    if (!currentStay || currentStay.type !== 'hosting') {
+                        let hStart = '', hEnd = '';
+                        const prev = lines[i - 1] || '';
+                        const pr = prev.match(/(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4}|\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2})\s*[-–—]\s*(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4}|\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2})/);
+                        if (pr) {
+                            hStart = normalizeDateSlash(pr[1]);
+                            hEnd = normalizeDateSlash(pr[2]);
+                        }
+                        openStay('hosting', hStart, hEnd);
+                    }
+                    continue;
+                }
+
+                if (skipExtra) continue;
+
+                const hostingRow = line.match(/(\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2}|\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4})\s*(\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2}|\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4})\s*(\d{8,15})\s*(\d+)/);
+                if (hostingRow) {
+                    hasHosting = true;
+                    if (!currentStay || currentStay.type !== 'hosting') openStay('hosting', '', '');
+                    const inD = normalizeDateSlash(hostingRow[1]);
+                    const outD = normalizeDateSlash(hostingRow[2]);
+                    if (inD && !currentStay.start) currentStay.start = inD;
+                    if (outD) currentStay.end = outD;
+                    continue;
+                }
+
+                if (currentStay && (currentStay.type === 'makkah' || currentStay.type === 'madinah')) {
+                    const hotelPhrase = line.match(/(فندق\s+[^\d\t|]+?)(?=\s*(?:شركة|مؤسسة|لإدارة|وتشغيل|المحدودة|\d{4}[\/\-]|\d{1,2}[\/\-]|فندق\s+|$))/i);
+                    if (hotelPhrase && hotelPhrase[1]) {
+                        const hName = sanitizeHotelLabel(hotelPhrase[1]);
+                        if (hName && hName.length >= 4 && !currentStay.hotels.includes(hName)) {
+                            currentStay.hotels.push(hName);
+                        }
+                    } else if (/الاسم\s*التجاري/i.test(lines[i - 1] || '') && !/^\d|^[-–—]+$|السعر|تاريخ/i.test(line)) {
+                        const hName = sanitizeHotelLabel(line);
+                        if (hName && hName.length >= 4 && !currentStay.hotels.includes(hName)) {
+                            currentStay.hotels.push(hName);
+                        }
+                    }
+
+                    const metrics =
+                        line.match(/(\d{4}-\d{2}-\d{2})\s*(\d{4}-\d{2}-\d{2})\s*(\d+)\s*(\d{1,3})(?:\s*(?:لا\s*يوجد|إفطار|نصف\s*إقامة|إقامة\s*كاملة))?\s*(\d+(?:\.\d+)?)/) ||
+                        line.match(/(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4})\s*(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4})\s*(\d+)\s*(\d{1,3})\s*(\d+(?:\.\d+)?)/);
+
+                    if (metrics) {
+                        const cIn = normalizeDateSlash(metrics[1]);
+                        const cOut = normalizeDateSlash(metrics[2]);
+                        const nights = Number(metrics[4]) || 0;
+                        const price = Number(metrics[5]) || 0;
+                        if (cIn && !currentStay.start) currentStay.start = cIn;
+                        if (cOut) currentStay.end = cOut;
+                        if (nights > 0 && price > 0) {
+                            hotelRates.push(price / nights);
+                            totalNights.push(nights);
+                            totalPrices.push(price);
+                        }
+                    }
+                }
+            }
+
+            let packageType = 'بدون باقات';
+            if (hotelRates.length > 0) {
+                packageType = classifyPackageTier(Math.max(...hotelRates), 1);
+            } else {
+                const sP = totalPrices.reduce((a, b) => a + b, 0);
+                const sN = totalNights.reduce((a, b) => a + b, 0);
+                packageType = classifyPackageTier(sP, sN);
+            }
+
+            const routeBlock = text.match(/مسار\s*الرحلة([\s\S]*?)(?:وسائل\s*النقل|السعر\s*الإجمالى|$)/i);
+            const routeText = routeBlock ? routeBlock[1] : text;
+            const flights = Array.from(routeText.matchAll(/\b([A-Z]{2,3}-\d{2,5})\b/g)).map(m => m[1]);
+            const ports = [];
+            const routeLines = routeText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            const allRouteDates = [];
+
+            routeLines.forEach((t, idx) => {
+                // التقاط كل التواريخ الموجودة داخل مسار الرحلة بالترتيب (سواء بنفس السطر أو بسطر مستقل)
+                const lineDates = Array.from(t.matchAll(/(\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2}|\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4})/g))
+                    .map(m => normalizeDateSlash(m[1]))
+                    .filter(Boolean);
+                lineDates.forEach(d => allRouteDates.push(d));
+
+                // التحقق من سطر المنفذ أو السطرين التاليين له بحثاً عن تاريخه
+                const nearbySlice = [t, routeLines[idx + 1] || '', routeLines[idx + 2] || ''].join(' ');
+                const nearbyDateMatch = nearbySlice.match(/(\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2}|\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4})/);
+                const portDate = nearbyDateMatch ? normalizeDateSlash(nearbyDateMatch[1]) : '';
+
+                if (/مطار\s*الملك\s*عبد\s*العزيز|،\s*جدة/i.test(t)) {
+                    ports.push({ name: 'مطار جدة', date: portDate });
+                } else if (/مطار\s*(?:الأمير\s*محمد|المدينة)|،\s*المدينة\s*المنورة/i.test(t) && !/^المدينة\s*المنورة/.test(t)) {
+                    ports.push({ name: 'مطار المدينة', date: portDate });
+                } else if (/منفذ\s+([^\d،,\n\r]+)/i.test(t)) {
+                    const pm = t.match(/منفذ\s+([^\d،,\n\r]+)/i);
+                    if (pm && pm[1]) {
+                        ports.push({ name: `منفذ ${pm[1].trim()}`, date: portDate });
+                    }
+                }
+            });
+
+            const firstStay = stays[0] || { type: 'makkah', start: progStartDate, end: progEndDate, hotels: [] };
+            const secondStay = stays[1] || null;
+
+            const firstPortObj = ports[0] || null;
+            const lastPortObj = ports[ports.length - 1] || null;
+
+            const arrPort = firstPortObj ? firstPortObj.name : (firstStay.type === 'madinah' ? 'مطار المدينة' : 'مطار جدة');
+            const depPort = lastPortObj ? lastPortObj.name : (secondStay ? (secondStay.type === 'madinah' ? 'مطار المدينة' : 'مطار جدة') : arrPort);
+
+            const isArrLand = /^منفذ\s+/i.test(arrPort);
+            const isDepLand = /^منفذ\s+/i.test(depPort);
+
+            const arrFlight = isArrLand ? 'بري' : (flights[0] || '—');
+            const depFlight = isDepLand ? 'بري' : (flights[1] || flights[0] || '—');
+
+            function stayDisplay(s) {
+                if (!s) return '';
+                if (s.type === 'hosting') return 'استضافة';
+                if (s.type === 'makkah') return `مكة (${s.hotels[0] || 'فندق مكة'})`;
+                return `المدينة (${s.hotels[0] || 'فندق المدينة'})`;
+            }
+
+            function stayCity(s) {
+                if (!s) return 'مكة المكرمة';
+                if (s.type === 'hosting') return 'جدة';
+                return s.type === 'madinah' ? 'المدينة المنورة' : 'مكة المكرمة';
+            }
+
+            const company = String(document.getElementById('inpDefaultCompany')?.value || 'الموحدين').trim() || 'الموحدين';
+            const creatorName = getCurrentDataCreator();
+            const programCreator = 'الوكيل';
+            const subAgent = hasHosting ? 'استضافة' : '';
+            const stamp = Date.now();
+
+            // تاريخ الوصول: من المنفذ الأول فوق أو أول تاريخ في مسار الرحلة (قبل جدول الفندق)
+            const topRouteArrivalDate = (firstPortObj && firstPortObj.date) || allRouteDates[0] || '';
+            // تاريخ المغادرة: من المنفذ الأخير تحت أو آخر تاريخ في مسار الرحلة (بعد جدول الفندق)
+            const bottomRouteDepartureDate = (lastPortObj && lastPortObj.date) ||
+                (allRouteDates.length > 1 ? allRouteDates[allRouteDates.length - 1] : (allRouteDates[0] || ''));
+
+            const arrDate = topRouteArrivalDate || progStartDate || firstStay.start || normalizeDateSlash(new Date().toISOString());
+            const intDate = firstStay.end || (secondStay && secondStay.start) || arrDate;
+            const depDate = bottomRouteDepartureDate || progEndDate || (secondStay && secondStay.end) || firstStay.end || intDate;
+
+            const rows = [
+                {
+                    id: `${stamp}-1`,
+                    date: arrDate,
+                    company,
+                    agent,
+                    subAgent,
+                    country,
+                    count,
+                    opNo,
+                    moveType: 'وصول',
+                    flightNo: arrFlight,
+                    port: arrPort,
+                    from: arrPort,
+                    to: stayDisplay(firstStay),
+                    dispatchNo: '',
+                    packageType,
+                    programCreator,
+                    creator: creatorName,
+                    type: 'arrival'
+                }
+            ];
+
+            if (secondStay) {
+                rows.push({
+                    id: `${stamp}-2`,
+                    date: intDate,
+                    company,
+                    agent,
+                    subAgent,
+                    country,
+                    count,
+                    opNo,
+                    moveType: 'تحرك داخلي',
+                    flightNo: 'داخلي',
+                    port: stayCity(firstStay),
+                    from: stayDisplay(firstStay),
+                    to: stayDisplay(secondStay),
+                    dispatchNo: '',
+                    packageType,
+                    programCreator,
+                    creator: creatorName,
+                    type: 'internal'
+                });
+            }
+
+            const lastStay = secondStay || firstStay;
+            rows.push({
+                id: `${stamp}-3`,
+                date: depDate,
+                company,
+                agent,
+                subAgent,
+                country,
+                count,
+                opNo,
+                moveType: 'مغادرة نهائية',
+                flightNo: depFlight,
+                port: isDepLand ? depPort : stayCity(lastStay),
+                from: stayDisplay(lastStay),
+                to: depPort,
+                dispatchNo: '',
+                packageType,
+                programCreator,
+                creator: creatorName,
+                type: 'departure'
+            });
+
+            return rows;
+        }
+
+        function saveDispatchRowsState() {
+            try {
+                localStorage.setItem(TABLE_ROWS_KEY, JSON.stringify(dispatchRows));
+            } catch (e) {}
+        }
+
+        function copyRowsAsTsv(rowsList, toastMsg) {
+            if (!Array.isArray(rowsList) || !rowsList.length) return;
+            const tsv = rowsList.map(r => [
+                r.date || '',
+                r.company || '',
+                r.agent || '',
+                r.subAgent || '',
+                r.country || '',
+                r.count ?? '',
+                r.opNo || '',
+                r.moveType || '',
+                r.flightNo || '',
+                r.port || '',
+                r.from || '',
+                r.to || '',
+                r.dispatchNo || '',
+                r.packageType || '',
+                r.programCreator || 'الوكيل',
+                r.creator || getCurrentDataCreator()
+            ].join('\t')).join('\n');
+
+            const ta = document.createElement('textarea');
+            ta.value = tsv;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0.01';
+            document.body.appendChild(ta);
+            ta.select();
+            ta.setSelectionRange(0, ta.value.length);
+            let ok = false;
+            try {
+                ok = document.execCommand('copy');
+            } catch (e) {}
+            document.body.removeChild(ta);
+
+            if (toastMsg) {
+                showPortalToast(ok ? toastMsg : 'تمت إضافة الصفوف بنجاح', ok ? 'success' : 'info');
+            }
+        }
+
+        function runNusukExtraction(rawText) {
+            const clean = String(rawText || '').trim();
+            if (!clean) {
+                showPortalToast('الصق نص البرنامج أولاً', 'error');
+                return;
+            }
+            const extracted = parseNusukTextToRows(clean);
+            lastBatchLength = extracted.length;
+            dispatchRows.unshift(...extracted);
+            saveDispatchRowsState();
+            renderDispatchTable();
+
+            const badge = document.getElementById('pasteStatusBadge');
+            if (badge) {
+                badge.textContent = `تم استخراج ${extracted.length} صفوف باسم (${getCurrentDataCreator()}) ونسخها`;
+            }
+            copyRowsAsTsv(extracted, `تم استخراج ${extracted.length} صفوف ونسخها تلقائياً للحافظة`);
+        }
+
+        function handleNusukProgramPaste(e) {
+            let pasted = '';
+            try {
+                if (e && e.clipboardData) pasted = e.clipboardData.getData('text/plain') || '';
+            } catch (err) {}
+            const area = document.getElementById('nusukProgramTextarea');
+            if (!area) return;
+
+            if (pasted) {
+                e.preventDefault();
+                area.value = pasted;
+                runNusukExtraction(pasted);
+                return;
+            }
+            setTimeout(() => {
+                if (area.value.trim()) runNusukExtraction(area.value);
+            }, 80);
+        }
+
+        function reparseProgramTextarea() {
+            const area = document.getElementById('nusukProgramTextarea');
+            if (area && area.value.trim()) {
+                runNusukExtraction(area.value);
+            } else {
+                showPortalToast('مربع النص فارغ', 'error');
+            }
+        }
+
+        function addEmptyManualRow() {
+            const company = String(document.getElementById('inpDefaultCompany')?.value || 'الموحدين').trim() || 'الموحدين';
+            dispatchRows.unshift({
+                id: `${Date.now()}-m`,
+                date: normalizeDateSlash(new Date().toISOString()),
+                company,
+                agent: '',
+                subAgent: '',
+                country: '',
+                count: 1,
+                opNo: '',
+                moveType: 'وصول',
+                flightNo: '',
+                port: '',
+                from: '',
+                to: '',
+                dispatchNo: '',
+                packageType: 'فاخر',
+                programCreator: 'الوكيل',
+                creator: getCurrentDataCreator(),
+                type: 'arrival'
+            });
+            saveDispatchRowsState();
+            renderDispatchTable();
+            showPortalToast('تمت إضافة سطر يدوي جديد', 'success');
+        }
+
+        function editDispatchCell(id, field, value) {
+            const item = dispatchRows.find(r => r.id === id);
+            if (!item) return;
+            item[field] = field === 'count'
+                ? (Number(String(value).replace(/[^\d]/g, '')) || 0)
+                : String(value || '').trim();
+            if (field === 'moveType') {
+                if (item.moveType.includes('وصول')) item.type = 'arrival';
+                else if (item.moveType.includes('مغادرة')) item.type = 'departure';
+                else item.type = 'internal';
+                renderDispatchTable();
+            }
+            saveDispatchRowsState();
+        }
+
+        function deleteDispatchRow(id) {
+            dispatchRows = dispatchRows.filter(r => r.id !== id);
+            saveDispatchRowsState();
+            renderDispatchTable();
+        }
+
+        function clearDispatchTable() {
+            dispatchRows = [];
+            const area = document.getElementById('nusukProgramTextarea');
+            if (area) area.value = '';
+            saveDispatchRowsState();
+            renderDispatchTable();
+            showPortalToast('تم تفريغ الجدول بالكامل', 'info');
+        }
+
+        function copyLatestBatchTsv() {
+            if (!dispatchRows.length) {
+                showPortalToast('لا توجد صفوف للنسخ', 'error');
+                return;
+            }
+            const count = Math.min(lastBatchLength || 3, dispatchRows.length);
+            copyRowsAsTsv(dispatchRows.slice(0, count), `تم نسخ آخر ${count} صفوف (16 عمود)`);
+        }
+
+        function copyAllRowsTsv() {
+            if (!dispatchRows.length) {
+                showPortalToast('الجدول فارغ', 'error');
+                return;
+            }
+            copyRowsAsTsv(dispatchRows, `تم نسخ ${dispatchRows.length} صف إلى الحافظة`);
+        }
+
+        async function pushLatestBatchToGoogleSheet() {
+            const url = String(document.getElementById('googleSheetWebhookInput')?.value || '').trim();
+            if (!url) {
+                showPortalToast('أدخل رابط قوقل شيت واضغط حفظ أولاً', 'error');
+                return;
+            }
+            if (!dispatchRows.length) {
+                showPortalToast('لا توجد بيانات في الجدول لترحيلها', 'error');
+                return;
+            }
+            const count = Math.min(lastBatchLength || 3, dispatchRows.length);
+            const batch = dispatchRows.slice(0, count);
+            try {
+                await fetch(url, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ rows: batch })
+                });
+                showPortalToast(`تم إرسال ${batch.length} صفوف إلى قوقل شيت بنجاح`, 'success');
+            } catch (err) {
+                showPortalToast('تعذر الاتصال برابط قوقل شيت', 'error');
+            }
+        }
+
+        function renderDispatchTable() {
+            const tbody = document.getElementById('dispatchRowsBody');
+            if (!tbody) return;
+            if (!dispatchRows.length) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="17" class="py-10 text-center text-slate-400 font-bold">
+                            الصق نص البرنامج من نسك مسار في المربع أعلاه لتعبئة الجدول تلقائياً باسم منشئ البيانات
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = dispatchRows.map(r => {
+                const rowStyle = r.type === 'arrival'
+                    ? 'bg-[#FFF200] text-slate-950 font-bold'
+                    : (r.type === 'departure'
+                        ? 'bg-[#F4CCCC] text-slate-950 font-bold'
+                        : 'bg-white text-slate-950 font-semibold');
+
+                return `
+                    <tr class="${rowStyle} border-b border-slate-300">
+                        <td contenteditable="true" onblur="editDispatchCell('${r.id}','date',this.innerText)" class="py-2 px-2 border border-slate-300 font-mono whitespace-nowrap">${escapeCellHtml(r.date)}</td>
+                        <td contenteditable="true" onblur="editDispatchCell('${r.id}','company',this.innerText)" class="py-2 px-2 border border-slate-300 whitespace-nowrap">${escapeCellHtml(r.company)}</td>
+                        <td contenteditable="true" onblur="editDispatchCell('${r.id}','agent',this.innerText)" class="py-2 px-2 border border-slate-300 font-extrabold">${escapeCellHtml(r.agent)}</td>
+                        <td contenteditable="true" onblur="editDispatchCell('${r.id}','subAgent',this.innerText)" class="py-2 px-2 border border-slate-300">${escapeCellHtml(r.subAgent)}</td>
+                        <td contenteditable="true" onblur="editDispatchCell('${r.id}','country',this.innerText)" class="py-2 px-2 border border-slate-300">${escapeCellHtml(r.country)}</td>
+                        <td contenteditable="true" onblur="editDispatchCell('${r.id}','count',this.innerText)" class="py-2 px-2 border border-slate-300 font-black">${escapeCellHtml(r.count)}</td>
+                        <td contenteditable="true" onblur="editDispatchCell('${r.id}','opNo',this.innerText)" class="py-2 px-2 border border-slate-300 font-mono">${escapeCellHtml(r.opNo)}</td>
+                        <td contenteditable="true" onblur="editDispatchCell('${r.id}','moveType',this.innerText)" class="py-2 px-2 border border-slate-300 font-extrabold whitespace-nowrap">${escapeCellHtml(r.moveType)}</td>
+                        <td contenteditable="true" onblur="editDispatchCell('${r.id}','flightNo',this.innerText)" class="py-2 px-2 border border-slate-300 font-mono text-rose-700 font-black whitespace-nowrap">${escapeCellHtml(r.flightNo)}</td>
+                        <td contenteditable="true" onblur="editDispatchCell('${r.id}','port',this.innerText)" class="py-2 px-2 border border-slate-300 whitespace-nowrap">${escapeCellHtml(r.port)}</td>
+                        <td contenteditable="true" onblur="editDispatchCell('${r.id}','from',this.innerText)" class="py-2 px-2 border border-slate-300">${escapeCellHtml(r.from)}</td>
+                        <td contenteditable="true" onblur="editDispatchCell('${r.id}','to',this.innerText)" class="py-2 px-2 border border-slate-300">${escapeCellHtml(r.to)}</td>
+                        <td contenteditable="true" onblur="editDispatchCell('${r.id}','dispatchNo',this.innerText)" class="py-2 px-2 border border-slate-300">${escapeCellHtml(r.dispatchNo)}</td>
+                        <td contenteditable="true" onblur="editDispatchCell('${r.id}','packageType',this.innerText)" class="py-2 px-2 border border-slate-300 font-extrabold whitespace-nowrap">${escapeCellHtml(r.packageType)}</td>
+                        <td contenteditable="true" onblur="editDispatchCell('${r.id}','programCreator',this.innerText)" class="py-2 px-2 border border-slate-300 whitespace-nowrap">${escapeCellHtml(r.programCreator)}</td>
+                        <td contenteditable="true" onblur="editDispatchCell('${r.id}','creator',this.innerText)" class="py-2 px-2 border border-slate-300 font-extrabold whitespace-nowrap">${escapeCellHtml(r.creator)}</td>
+                        <td class="py-1.5 px-2 border border-slate-300 bg-white">
+                            <button type="button" onclick="deleteDispatchRow('${r.id}')" class="text-rose-600 hover:text-rose-800 p-1 rounded hover:bg-rose-50 transition" title="حذف">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // منطق حاسبة الباقات والتأشيرات الجديدة
         function onManualInputChange() {
             const autoSum = document.getElementById('autoSumToggle').checked;
             if (autoSum) {
@@ -309,15 +1362,11 @@
             document.getElementById('ecoRawPct').textContent = `${ecoShare.toFixed(2)}%`;
             document.getElementById('noPkgInfo').textContent = `${uncategorized.toLocaleString('en-US')} (${uncategorizedShare.toFixed(2)}%)`;
 
-            // معيار نسك: الفاخرة وزن 9% (تكتمل عند 9% من الإجمالي)، المتوسطة وزن 6% (تكتمل عند 6% من الإجمالي)
             const luxTargetPct = 9;
             const medTargetPct = 6;
 
-            const luxWeight = 9;
-            const medWeight = 6;
-
-            const luxScore = Math.min(luxWeight, luxShare);
-            const medScore = Math.min(medWeight, medShare);
+            const luxScore = Math.min(9, luxShare);
+            const medScore = Math.min(6, medShare);
             const totalScore = luxScore + medScore;
 
             const luxNeededTotal = Math.ceil(total * (luxTargetPct / 100));
@@ -356,7 +1405,6 @@
                 gapEl.textContent = `متبقي للوصول إلى 15%: ${parts.join(' + ')}`;
             }
 
-            // حساب خطة التأشيرات الجديدة
             const newTotal = total + newVisas;
             const targetLuxNew = Math.ceil(newTotal * (luxTargetPct / 100));
             const targetMedNew = Math.ceil(newTotal * (medTargetPct / 100));
@@ -390,7 +1438,26 @@
             }
         }
 
-        window.addEventListener('DOMContentLoaded', calculateNusukPackages);
+        window.addEventListener('DOMContentLoaded', () => {
+            checkLockState();
+            calculateNusukPackages();
+            try {
+                const savedUrl = localStorage.getItem(SHEET_URL_KEY);
+                if (savedUrl && document.getElementById('googleSheetWebhookInput')) {
+                    document.getElementById('googleSheetWebhookInput').value = savedUrl;
+                }
+                const savedCreator = localStorage.getItem(DATA_CREATOR_KEY);
+                if (savedCreator && document.getElementById('inpDataCreator')) {
+                    document.getElementById('inpDataCreator').value = savedCreator;
+                }
+                const savedRows = localStorage.getItem(TABLE_ROWS_KEY);
+                if (savedRows) {
+                    const parsed = JSON.parse(savedRows);
+                    if (Array.isArray(parsed)) dispatchRows = parsed;
+                }
+            } catch (e) {}
+            renderDispatchTable();
+        });
     </script>
 </body>
 </html>
