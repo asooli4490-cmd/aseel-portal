@@ -3,58 +3,51 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>منصة أصيل — قارئ الجوازات الذكي</title>
+  <title>منصة أصيل - قارئ الجوازات الذكي</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     body {
-      font-family: 'IBM Plex Sans Arabic', sans-serif;
-      background-color: #080e1a;
+      font-family: "Cairo", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: radial-gradient(circle at top right, #0f294a 0%, #061021 68%);
       color: #f1f5f9;
       min-height: 100vh;
     }
-    .glass-panel {
-      background: linear-gradient(145deg, rgba(19, 31, 55, 0.92), rgba(13, 21, 38, 0.96));
-      border: 1px solid rgba(30, 47, 77, 0.9);
-      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
-    }
   </style>
 </head>
-<body class="p-4 sm:p-6">
+<body class="p-4 md:p-6">
   <div class="max-w-7xl mx-auto space-y-5">
-    <!-- ترويسة قارئ الجوازات الذكي -->
-    <header class="glass-panel rounded-2xl p-4 md:px-6 flex flex-wrap items-center justify-between gap-4">
+    <!-- الشريط العلوي لهوية منصة أصيل -->
+    <header class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 md:px-6 flex flex-wrap items-center justify-between gap-4 shadow-xl">
       <div class="flex items-center gap-3.5">
-        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-white font-black text-lg shadow-lg border border-emerald-400/30">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-white font-black text-xl shadow-lg shadow-emerald-950/50 border border-emerald-400/30">
           أ
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <h1 class="text-lg sm:text-xl font-bold text-white">قارئ الجوازات الذكي — منصة أصيل</h1>
+            <h1 class="text-xl md:text-2xl font-black text-white">منصة أصيل</h1>
             <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-              OCR + MRZ + Auto-Script
+              قارئ الجوازات الذكي
             </span>
           </div>
-          <p class="text-xs text-slate-400 mt-0.5">
-            استخراج بيانات الجوازات والترجمة الفورية للعربية وتوليد كود التعبئة التلقائية لنسك مسار
+          <p class="text-xs md:text-sm text-slate-400 mt-0.5">
+            نظام استخراج بيانات الجوازات والترجمة الفورية وتوليد كود التعبئة التلقائية لنسك مسار
           </p>
         </div>
       </div>
-
       <div class="flex items-center gap-2">
-        <span class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
-          نسك مسار • تعبئة تلقائية
+        <span class="px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30">
+          Nusuk Masar Auto-Script
         </span>
       </div>
     </header>
 
-    <!-- الشبكة الرئيسية: البيانات المستخرجة + صورة الجواز وتحليل MRZ -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
       <!-- العمود الأيمن: البيانات المستخرجة -->
-      <section class="lg:col-span-7 glass-panel rounded-2xl p-5 space-y-4">
+      <section class="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
           <div>
-            <h2 class="text-base font-bold text-white">2. البيانات المستخرجة والجاهزة لنسك مسار</h2>
+            <h2 class="text-lg font-bold text-white">2. البيانات المستخرجة والجاهزة لنسك مسار</h2>
             <p class="text-xs text-slate-400">اضغط «نسخ كود التعبئة التلقائية لنسك» لتوليد كود خاص بهذا الجواز تحديداً</p>
           </div>
         </div>
@@ -69,11 +62,14 @@
           <button type="button" id="copyAllBtn" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-bold border border-slate-700 transition cursor-pointer">
             نسخ جميع البيانات
           </button>
+          <button type="button" id="savePilgrimBtn" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shadow-md transition cursor-pointer">
+            + حفظ في السجل
+          </button>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <!-- مستثنى -->
-          <div class="bg-slate-950/60 border border-dashed border-slate-700 rounded-xl p-3">
+          <div class="bg-slate-950/70 border border-dashed border-slate-700 rounded-xl p-3">
             <div class="flex justify-between items-center mb-1.5">
               <label for="firstNameEn" class="text-xs font-bold text-slate-200">الاسم الأول (إنجليزي)</label>
               <span class="text-[11px] text-amber-300/90">مستثنى من التعبئة</span>
@@ -96,7 +92,7 @@
           </div>
 
           <!-- مستثنى -->
-          <div class="bg-slate-950/60 border border-dashed border-slate-700 rounded-xl p-3">
+          <div class="bg-slate-950/70 border border-dashed border-slate-700 rounded-xl p-3">
             <div class="flex justify-between items-center mb-1.5">
               <label for="lastNameEn" class="text-xs font-bold text-slate-200">اسم العائلة / اللقب (إنجليزي)</label>
               <span class="text-[11px] text-amber-300/90">مستثنى من التعبئة</span>
@@ -130,7 +126,7 @@
           </div>
 
           <!-- مستثنى -->
-          <div class="bg-slate-950/60 border border-dashed border-slate-700 rounded-xl p-3">
+          <div class="bg-slate-950/70 border border-dashed border-slate-700 rounded-xl p-3">
             <div class="flex justify-between items-center mb-1.5">
               <label for="passportNo" class="text-xs font-bold text-slate-200">رقم الجواز (Passport No)</label>
               <span class="text-[11px] text-amber-300/90">مستثنى من التعبئة</span>
@@ -141,7 +137,7 @@
             </div>
           </div>
 
-          <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3">
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
             <div class="flex justify-between items-center mb-1.5">
               <label for="nationality" class="text-xs font-bold text-slate-200">الجنسية (Nationality)</label>
               <span class="text-[11px] text-slate-400">Rayatlygy</span>
@@ -152,7 +148,7 @@
             </div>
           </div>
 
-          <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3">
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
             <div class="flex justify-between items-center mb-1.5">
               <label for="birthDate" class="text-xs font-bold text-slate-200">تاريخ الميلاد (Date of Birth)</label>
               <span class="text-[11px] text-slate-400">YYYY-MM-DD</span>
@@ -163,7 +159,7 @@
             </div>
           </div>
 
-          <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3">
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
             <div class="flex justify-between items-center mb-1.5">
               <label for="gender" class="text-xs font-bold text-slate-200">الجنس (Gender)</label>
               <span class="text-[11px] text-slate-400">Jynsy</span>
@@ -174,7 +170,7 @@
             </div>
           </div>
 
-          <div class="bg-slate-950/60 border border-sky-700/60 rounded-xl p-3">
+          <div class="bg-slate-950/70 border border-sky-700/60 rounded-xl p-3">
             <div class="flex justify-between items-center mb-1.5">
               <label for="issueDate" class="text-xs font-bold text-sky-200">تاريخ الإصدار (Date of Issue)</label>
               <span class="text-[11px] text-sky-400">YYYY-MM-DD</span>
@@ -185,7 +181,7 @@
             </div>
           </div>
 
-          <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3">
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
             <div class="flex justify-between items-center mb-1.5">
               <label for="expiryDate" class="text-xs font-bold text-slate-200">تاريخ الانتهاء (Date of Expiry)</label>
               <span class="text-[11px] text-slate-400">YYYY-MM-DD</span>
@@ -196,7 +192,7 @@
             </div>
           </div>
 
-          <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3">
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
             <div class="flex justify-between items-center mb-1.5">
               <label for="placeOfBirth" class="text-xs font-bold text-slate-200">مدينة الميلاد / الإصدار</label>
               <span class="text-[11px] text-slate-400">ثابت</span>
@@ -207,7 +203,7 @@
             </div>
           </div>
 
-          <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3">
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
             <div class="flex justify-between items-center mb-1.5">
               <label for="birthCountry" class="text-xs font-bold text-slate-200">دولة الميلاد</label>
               <span class="text-[11px] text-slate-400">ثابت</span>
@@ -218,7 +214,7 @@
             </div>
           </div>
 
-          <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3">
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
             <div class="flex justify-between items-center mb-1.5">
               <label for="passportType" class="text-xs font-bold text-slate-200">نوع الجواز</label>
               <span class="text-[11px] text-slate-400">ثابت</span>
@@ -229,7 +225,7 @@
             </div>
           </div>
 
-          <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3">
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
             <div class="flex justify-between items-center mb-1.5">
               <label for="profession" class="text-xs font-bold text-slate-200">المهنة</label>
               <span class="text-[11px] text-slate-400">ثابت</span>
@@ -240,7 +236,7 @@
             </div>
           </div>
 
-          <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3">
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
             <div class="flex justify-between items-center mb-1.5">
               <label for="maritalStatus" class="text-xs font-bold text-slate-200">الحالة الاجتماعية</label>
               <span class="text-[11px] text-slate-400">ثابت</span>
@@ -251,18 +247,19 @@
             </div>
           </div>
 
-          <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3">
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
             <div class="flex justify-between items-center mb-1.5">
-              <label for="phoneNo" class="text-xs font-bold text-slate-200">رقم الجوال</label>
-              <span class="text-[11px] text-slate-400">ثابت</span>
+              <label for="phoneNo" class="text-xs font-bold text-slate-200">كود الدولة + رقم الجوال</label>
+              <span class="text-[11px] text-amber-400">قابل للتعديل</span>
             </div>
             <div class="flex gap-2">
-              <input type="text" id="phoneNo" dir="ltr" value="6546846646" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:border-sky-500" />
+              <input type="text" id="countryCode" dir="ltr" value="993" placeholder="993" class="w-20 bg-slate-900 border border-amber-600/60 rounded-lg px-2.5 py-1.5 text-sm text-amber-300 font-bold text-center focus:outline-none focus:border-amber-400" />
+              <input type="text" id="phoneNo" dir="ltr" value="558499851" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:border-sky-500" />
               <button type="button" data-copy="phoneNo" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-bold text-white shrink-0 cursor-pointer">نسخ</button>
             </div>
           </div>
 
-          <div class="sm:col-span-2 bg-slate-950/60 border border-slate-800 rounded-xl p-3">
+          <div class="sm:col-span-2 bg-slate-950/70 border border-slate-800 rounded-xl p-3">
             <div class="flex justify-between items-center mb-1.5">
               <label for="emailAddr" class="text-xs font-bold text-slate-200">البريد الإلكتروني</label>
               <span class="text-[11px] text-slate-400">ثابت</span>
@@ -277,7 +274,7 @@
 
       <!-- العمود الأيسر: الصورة وتحليل MRZ -->
       <section class="lg:col-span-5 space-y-5">
-        <div class="glass-panel rounded-2xl p-5 space-y-3">
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3">
           <div class="flex items-center justify-between">
             <h2 class="text-base font-bold text-white">1. صورة الجواز</h2>
             <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/15 text-sky-300">يدعم Ctrl + V</span>
@@ -302,7 +299,7 @@
           </button>
         </div>
 
-        <div class="glass-panel rounded-2xl p-5 space-y-3">
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3">
           <h2 class="text-base font-bold text-white">تحليل فوري لسطري MRZ</h2>
           <p class="text-xs text-slate-400">الصق السطرين السفليين من الجواز لاستخراج البيانات فوراً</p>
           <textarea id="mrzInput" dir="ltr" rows="3" placeholder="P<TKMGURBANNIYAZOV<<CHARYYAR<<<<<<<<<<<<<<<<<<<<&#10;A1968781<4TKM9502286M2710246AS00211119<<<<52" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-xs font-mono text-left text-white focus:outline-none focus:border-sky-500"></textarea>
@@ -310,60 +307,193 @@
             تحليل MRZ الآن
           </button>
         </div>
+
+        <!-- شهادة التطعيم الموحدة -->
+        <div class="bg-slate-900/90 border border-amber-500/35 rounded-2xl p-5 shadow-xl space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold text-white">شهادة التطعيم الموحدة (للجميع)</h2>
+            <span id="vaccineStatusBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-400">غير مرفوعة</span>
+          </div>
+          <p class="text-xs text-slate-400">ارفع صورة شهادة التطعيم مرة واحدة وسيتم حفظها ورفعها تلقائياً في حقل «شهادة التطعيم» بنسك مسار</p>
+          <input type="file" id="vaccineFileInput" accept="image/png,image/jpeg,image/jpg" class="hidden" />
+          <div id="vaccineDropZone" class="border-2 border-dashed border-amber-500/40 hover:border-amber-400 rounded-xl p-3 text-center bg-slate-950/60 cursor-pointer transition">
+            <img id="vaccinePreviewImg" alt="معاينة شهادة التطعيم" class="max-h-32 mx-auto rounded-lg hidden" />
+            <div id="vaccinePlaceholder" class="py-4 text-xs text-amber-200/80">
+              اضغط هنا لاختيار صورة شهادة التطعيم الموحدة (PNG / JPG)
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" id="selectVaccineBtn" class="flex-1 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 text-xs font-bold cursor-pointer">
+              اختيار / تغيير الصورة
+            </button>
+            <button type="button" id="clearVaccineBtn" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 cursor-pointer">
+              حذف
+            </button>
+          </div>
+        </div>
+
+        <!-- سجل الجوازات المحفوظة في الجلسة -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold text-white">سجل الجوازات المحفوظة</h2>
+            <span id="savedCountBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300">0</span>
+          </div>
+          <div id="savedList" class="space-y-2 max-h-52 overflow-y-auto text-xs text-slate-400">
+            <p class="text-center py-3">لم يتم حفظ جوازات بعد</p>
+          </div>
+        </div>
       </section>
     </div>
   </div>
 
-  <!-- إشعار منبثق -->
-  <div id="toast" class="fixed bottom-5 left-5 z-50 transform translate-y-16 opacity-0 transition-all duration-300 pointer-events-none">
-    <div class="px-4 py-3 rounded-2xl bg-slate-900 border border-emerald-500/40 shadow-2xl flex items-center gap-3 text-sm text-white">
-      <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-      <span id="toastText">تم التحديث بنجاح</span>
-    </div>
-  </div>
+  <div id="toast" class="fixed bottom-5 left-5 z-50 bg-emerald-600 text-white text-xs font-bold px-4 py-3 rounded-xl shadow-2xl opacity-0 pointer-events-none transition-all duration-200"></div>
 
   <script>
     (function () {
       const $ = (id) => document.getElementById(id);
-      const toastEl = $('toast');
-      const toastTextEl = $('toastText');
+      const toast = $('toast');
       let toastTimer = null;
       let angle = 0;
+      const savedPassports = [];
+      const VACCINE_STORAGE_KEY = 'asil_unified_vaccine_cert_v1';
+      let vaccineCertData = null; // { name, type, dataUrl }
 
-      function showToast(msg) {
-        toastTextEl.textContent = msg;
-        toastEl.classList.remove('translate-y-16', 'opacity-0');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          toastEl.classList.add('translate-y-16', 'opacity-0');
-        }, 2800);
+      function updateVaccineUI() {
+        if (vaccineCertData && vaccineCertData.dataUrl) {
+          $('vaccinePreviewImg').src = vaccineCertData.dataUrl;
+          $('vaccinePreviewImg').classList.remove('hidden');
+          $('vaccinePlaceholder').classList.add('hidden');
+          $('vaccineStatusBadge').textContent = 'جاهزة للرفع التلقائي ✓';
+          $('vaccineStatusBadge').className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300';
+        } else {
+          $('vaccinePreviewImg').src = '';
+          $('vaccinePreviewImg').classList.add('hidden');
+          $('vaccinePlaceholder').classList.remove('hidden');
+          $('vaccineStatusBadge').textContent = 'غير مرفوعة';
+          $('vaccineStatusBadge').className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-400';
+        }
       }
 
-      function copyText(text, label = 'تم النسخ ✓') {
+      try {
+        const cachedVaccine = localStorage.getItem(VACCINE_STORAGE_KEY);
+        if (cachedVaccine) {
+          vaccineCertData = JSON.parse(cachedVaccine);
+        }
+      } catch (e) {}
+      updateVaccineUI();
+
+      function handleVaccineFile(file) {
+        if (!file || !file.type.startsWith('image/')) {
+          showToast('يرجى اختيار ملف صورة (PNG أو JPG)');
+          return;
+        }
+        if (file.size > 1024 * 1024) {
+          showToast('حجم الصورة يتجاوز 1024 كيلوبايت، اختر صورة أصغر');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const originalDataUrl = ev.target.result;
+          // إذا كان حجم الملف الأصلي بين 32KB و 1024KB نحفظه كما هو تماماً بدون تغيير
+          if (file.size >= 32 * 1024) {
+            vaccineCertData = {
+              name: file.name || 'vaccination_certificate.png',
+              type: file.type || 'image/png',
+              dataUrl: originalDataUrl
+            };
+            try {
+              localStorage.setItem(VACCINE_STORAGE_KEY, JSON.stringify(vaccineCertData));
+            } catch (e) {}
+            updateVaccineUI();
+            showToast(`تم حفظ شهادة التطعيم بحجمها الأصلي (${Math.round(file.size / 1024)} KB) ✓`);
+            return;
+          }
+
+          // أما إذا كانت أصغر من 32KB نرفع أبعادها كـ PNG لتتجاوز الحد الأدنى (32KB) في نسك
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(img.width, 1000);
+            canvas.height = Math.max(img.height, 1200);
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const pngUrl = canvas.toDataURL('image/png');
+
+            vaccineCertData = {
+              name: 'vaccination_certificate.png',
+              type: 'image/png',
+              dataUrl: pngUrl
+            };
+            try {
+              localStorage.setItem(VACCINE_STORAGE_KEY, JSON.stringify(vaccineCertData));
+            } catch (e) {}
+            updateVaccineUI();
+            showToast('تم حفظ صورة شهادة التطعيم الموحدة بالحجم المقبول لنسك ✓');
+          };
+          img.src = originalDataUrl;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      $('vaccineDropZone').addEventListener('click', () => $('vaccineFileInput').click());
+      $('selectVaccineBtn').addEventListener('click', () => $('vaccineFileInput').click());
+      $('vaccineFileInput').addEventListener('change', (e) => handleVaccineFile(e.target.files[0]));
+      $('clearVaccineBtn').addEventListener('click', () => {
+        vaccineCertData = null;
+        try { localStorage.removeItem(VACCINE_STORAGE_KEY); } catch (e) {}
+        $('vaccineFileInput').value = '';
+        updateVaccineUI();
+        showToast('تم حذف شهادة التطعيم المحفوظة');
+      });
+
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.remove('opacity-0');
+        toast.classList.add('opacity-100');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove('opacity-100');
+          toast.classList.add('opacity-0');
+        }, 2500);
+      }
+
+      function copyText(text, label = 'تم النسخ') {
         if (!text) {
           showToast('لا يوجد نص للنسخ');
           return;
         }
-        const fallbackCopy = () => {
-          const ta = document.createElement('textarea');
-          ta.value = text;
-          document.body.appendChild(ta);
-          ta.select();
-          try {
-            document.execCommand('copy');
-            showToast(label);
-          } catch (err) {
-            showToast('تعذر النسخ');
-          } finally {
-            ta.remove();
-          }
-        };
-
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(() => showToast(label)).catch(fallbackCopy);
+          navigator.clipboard.writeText(text).then(() => showToast(label)).catch(() => fallbackCopy(text, label));
         } else {
-          fallbackCopy();
+          fallbackCopy(text, label);
         }
+      }
+
+      function fallbackCopy(text, label) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(label);
+        } catch (err) {
+          showToast('تعذر النسخ');
+        } finally {
+          ta.remove();
+        }
+      }
+
+      function sanitizeNusukArabicName(text) {
+        return String(text || '')
+          .replace(/ـ/g, '')
+          .replace(/[أإآ]/g, 'ا')
+          .replace(/ى/g, 'ي')
+          .replace(/[^\u0621-\u064A\s]/g, '')
+          .replace(/\s+/g, ' ')
+          .trim();
       }
 
       function transliterateToArabic(raw) {
@@ -373,11 +503,13 @@
         s = s.replace(/GURBANNIYAZOVA/g, 'قربانيازوفا');
         s = s.replace(/CHARYYAR/g, 'تشاريار');
         s = s.replace(/TAZEGUL/g, 'تازيغول');
+        s = s.replace(/HALYKBERDI/g, 'هاليكبيردي');
+        s = s.replace(/NURYYEV/g, 'نورييف');
 
         const multi = [
           ['SHCH', 'شتش'], ['SCH', 'ش'], ['TCH', 'تش'], ['CH', 'تش'],
           ['SH', 'ش'], ['KH', 'خ'], ['GH', 'غ'], ['ZH', 'ج'],
-          ['AA', 'آ'], ['EE', 'يي'], ['II', 'يي'], ['OO', 'وو'], ['UU', 'وو'],
+          ['AA', 'ا'], ['EE', 'يي'], ['II', 'يي'], ['OO', 'وو'], ['UU', 'وو'],
           ['YY', 'ي']
         ];
         for (const [k, v] of multi) {
@@ -386,14 +518,15 @@
 
         const map = {
           A: 'ا', Ä: 'ا', B: 'ب', C: 'س', Ç: 'تش', D: 'د', E: 'ي',
-          F: 'ف', G: 'غ', H: 'هـ', I: 'ي', Í: 'ي', J: 'ج', K: 'ك',
+          F: 'ف', G: 'غ', H: 'ه', I: 'ي', Í: 'ي', J: 'ج', K: 'ك',
           L: 'ل', M: 'م', N: 'ن', Ň: 'ن', O: 'و', Ö: 'و', P: 'ب',
           Q: 'ق', R: 'ر', S: 'س', Ş: 'ش', T: 'ت', U: 'و', Ü: 'و',
           V: 'ف', W: 'و', X: 'كس', Y: 'ي', Ý: 'ي', Z: 'ز', Ž: 'ج',
           '-': ' ', ' ': ' '
         };
 
-        return s.split('').map((ch) => map[ch] ?? '').join('').replace(/\s+/g, ' ').trim();
+        const rawAr = s.split('').map((ch) => map[ch] ?? ch).join('');
+        return sanitizeNusukArabicName(rawAr);
       }
 
       function setFieldValue(id, val) {
@@ -408,16 +541,16 @@
       }
 
       function syncFullNameAr() {
-        const fAr = ($('firstNameAr')?.value || '').trim();
-        const lAr = ($('lastNameAr')?.value || '').trim();
+        const fAr = sanitizeNusukArabicName($('firstNameAr')?.value || '');
+        const lAr = sanitizeNusukArabicName($('lastNameAr')?.value || '');
         setFieldValue('fullNameAr', [fAr, lAr].filter(Boolean).join(' '));
       }
 
       function applyArabicTranslationAndRecord() {
         const fEn = ($('firstNameEn')?.value || '').trim();
         const lEn = ($('lastNameEn')?.value || '').trim();
-        const nextFAr = fEn ? transliterateToArabic(fEn) : (($('firstNameAr')?.value || '').trim() || 'تشاريار');
-        const nextLAr = lEn ? transliterateToArabic(lEn) : (($('lastNameAr')?.value || '').trim() || 'قربانيازوف');
+        const nextFAr = fEn ? transliterateToArabic(fEn) : (sanitizeNusukArabicName($('firstNameAr')?.value || '') || 'تشاريار');
+        const nextLAr = lEn ? transliterateToArabic(lEn) : (sanitizeNusukArabicName($('lastNameAr')?.value || '') || 'قربانيازوف');
 
         setFieldValue('firstNameAr', nextFAr);
         setFieldValue('lastNameAr', nextLAr);
@@ -425,10 +558,14 @@
         setFieldValue('fullNameAr', nextFull);
       }
 
+      function ensureArabicNamesPopulated() {
+        applyArabicTranslationAndRecord();
+      }
+
       function getArabicNameText(fieldId) {
         applyArabicTranslationAndRecord();
         const el = $(fieldId);
-        return (el ? el.value : '').trim();
+        return sanitizeNusukArabicName(el ? el.value : '');
       }
 
       function formatValidDate(year, month, day) {
@@ -546,12 +683,66 @@
         showToast('تم تحليل MRZ وترجمة وتسجيل الاسم العربي بنجاح ✓');
       }
 
-      // توليد كود التعبئة التلقائية الخاص بهذا الجواز تحديداً
+      function renderSavedList() {
+        $('savedCountBadge').textContent = savedPassports.length;
+        if (!savedPassports.length) {
+          $('savedList').innerHTML = '<p class="text-center py-3">لم يتم حفظ جوازات بعد</p>';
+          return;
+        }
+        $('savedList').innerHTML = savedPassports.map((item, idx) => `
+          <div class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 flex items-center justify-between gap-2">
+            <div>
+              <p class="font-bold text-slate-100">${item.fullNameAr}</p>
+              <p class="text-[11px] text-slate-400 font-mono">${item.passportNo || 'بدون رقم'} • ${item.expiryDate || ''}</p>
+            </div>
+            <button type="button" data-load-idx="${idx}" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-sky-300 cursor-pointer">استرجاع</button>
+          </div>
+        `).join('');
+
+        document.querySelectorAll('[data-load-idx]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const item = savedPassports[Number(btn.dataset.loadIdx)];
+            if (!item) return;
+            Object.entries(item).forEach(([k, v]) => setFieldValue(k, v));
+            showToast('تم استرجاع بيانات الجواز ✓');
+          });
+        });
+      }
+
+      $('savePilgrimBtn').addEventListener('click', () => {
+        ensureArabicNamesPopulated();
+        const record = {
+          firstNameEn: $('firstNameEn').value.trim(),
+          firstNameAr: sanitizeNusukArabicName($('firstNameAr').value),
+          lastNameEn: $('lastNameEn').value.trim(),
+          lastNameAr: sanitizeNusukArabicName($('lastNameAr').value),
+          fullNameAr: sanitizeNusukArabicName($('fullNameAr').value),
+          passportNo: $('passportNo').value.trim(),
+          nationality: $('nationality').value.trim(),
+          birthDate: $('birthDate').value.trim(),
+          gender: $('gender').value.trim(),
+          issueDate: $('issueDate').value.trim(),
+          expiryDate: $('expiryDate').value.trim(),
+          placeOfBirth: $('placeOfBirth').value.trim(),
+          birthCountry: $('birthCountry').value.trim(),
+          passportType: $('passportType').value.trim(),
+          profession: $('profession').value.trim(),
+          maritalStatus: $('maritalStatus').value.trim(),
+          phoneNo: $('phoneNo').value.trim(),
+          emailAddr: $('emailAddr').value.trim()
+        };
+        savedPassports.unshift(record);
+        renderSavedList();
+        showToast('تم حفظ الجواز في السجل ✓');
+      });
+
+      // توليد كود برمجي مستقل ومخصص لبيانات هذا الجواز تحديداً
+      // يستثني: passportNo, firstNameEn, lastNameEn
       $('copyNusukScriptBtn').addEventListener('click', () => {
-        applyArabicTranslationAndRecord();
-        const firstNameArVal = $('firstNameAr').value.trim();
-        const lastNameArVal = $('lastNameAr').value.trim();
-        const fullNameArVal = $('fullNameAr').value.trim();
+        ensureArabicNamesPopulated();
+        const firstNameArVal = sanitizeNusukArabicName($('firstNameAr').value);
+        const lastNameArVal = sanitizeNusukArabicName($('lastNameAr').value);
+        const fullNameArVal = sanitizeNusukArabicName($('fullNameAr').value);
 
         const expiryNorm = normalizeDateValue($('expiryDate').value) || $('expiryDate').value.trim();
         const birthNorm = normalizeDateValue($('birthDate').value) || $('birthDate').value.trim();
@@ -575,19 +766,35 @@
           passportType: $('passportType').value.trim() || 'عادي',
           profession: $('profession').value.trim() || 'عامل',
           maritalStatus: $('maritalStatus').value.trim() || 'أعزب',
-          phoneNo: $('phoneNo').value.trim() || '6546846646',
-          emailAddr: $('emailAddr').value.trim() || 'a.l.m.owh.d.e.en53@gmail.com'
+          countryCode: ($('countryCode')?.value || '993').replace(/[^0-9]/g, '') || '993',
+          phoneNo: $('phoneNo').value.trim() || '558499851',
+          emailAddr: $('emailAddr').value.trim() || 'a.l.m.owh.d.e.en53@gmail.com',
+          vaccineCert: vaccineCertData ? {
+            name: vaccineCertData.name,
+            type: vaccineCertData.type,
+            dataUrl: vaccineCertData.dataUrl
+          } : null
         };
 
         const scriptCode = `(async () => {
   const D = ${JSON.stringify(passportData, null, 2)};
   const norm = (s) => (s || '').replace(/[أإآا]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\\s+/g, ' ').trim().toLowerCase();
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  let filled = 0;
 
   function getLabel(el) {
-    const box = el.closest('.form-group, .mat-form-field, [class*="field"], [class*="col-"], .row > div') || el.parentElement;
+    let directLabel = '';
+    if (el.id) {
+      const lblEl = document.querySelector('label[for="' + CSS.escape(el.id) + '"]');
+      if (lblEl) directLabel = lblEl.innerText;
+    }
+    const container = el.closest('.form-group, .mat-form-field, [class*="field"], [class*="col-"]');
+    if (!directLabel && container) {
+      const lblEl = container.querySelector('label, .form-label, .control-label');
+      if (lblEl) directLabel = lblEl.innerText;
+    }
     return norm([
-      box ? box.innerText : '',
+      directLabel,
       el.placeholder,
       el.getAttribute('aria-label'),
       el.getAttribute('formcontrolname'),
@@ -598,6 +805,7 @@
 
   function isExcluded(lbl) {
     if (lbl.includes('رقم الجواز') || lbl.includes('passport no') || lbl.includes('passport number')) return true;
+    if (lbl.includes('الرمز البريدي') || lbl.includes('صندوق البريد') || lbl.includes('postal') || lbl.includes('zip') || lbl.includes('p.o') || lbl.includes('po box') || lbl.includes('mailbox')) return true;
     const isAr = lbl.includes('عربي') || lbl.includes('arabic');
     if (!isAr && (lbl.includes('الاسم الاول') || lbl.includes('first name') || lbl.includes('given name'))) return true;
     if (!isAr && (lbl.includes('اسم العائله') || lbl.includes('اللقب') || lbl.includes('last name') || lbl.includes('surname'))) return true;
@@ -617,10 +825,173 @@
     return true;
   }
 
-  let filled = 0;
-  const inputs = Array.from(document.querySelectorAll('input:not([type="hidden"]):not([type="file"]):not([type="checkbox"]):not([type="radio"]), textarea'));
-  for (const inp of inputs) {
-    if (inp.disabled || inp.readOnly) continue;
+  function fillDateField(el, val) {
+    if (!el || !val) return false;
+    const wasReadOnly = el.readOnly;
+    if (wasReadOnly) el.removeAttribute('readonly');
+    el.focus();
+    el.click();
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+    if (setter) setter.call(el, '');
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+
+    if (setter) setter.call(el, val);
+    else el.value = val;
+
+    el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true }));
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+    el.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', code: 'Enter', bubbles: true }));
+    el.dispatchEvent(new Event('blur', { bubbles: true }));
+    if (wasReadOnly) el.setAttribute('readonly', 'true');
+    return true;
+  }
+
+  async function pickOption(el, targetVal, randomPick = false) {
+    if (!el || (!targetVal && !randomPick)) return false;
+    const target = norm(targetVal);
+    if (el.tagName === 'SELECT') {
+      const validOpts = Array.from(el.options).filter(o => o.value && !o.disabled);
+      const opt = randomPick
+        ? validOpts[Math.floor(Math.random() * validOpts.length)]
+        : validOpts.find(o => norm(o.textContent).includes(target) || norm(o.value).includes(target));
+      if (opt) {
+        el.value = opt.value;
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+        return true;
+      }
+      return false;
+    }
+    el.click();
+    await sleep(280);
+    const options = Array.from(document.querySelectorAll('ng-dropdown-panel .ng-option, .mat-select-panel .mat-option, [role="option"], .p-dropdown-item, .dropdown-item, ul li'))
+      .filter(o => o.offsetParent !== null && norm(o.textContent).length > 0);
+    const match = randomPick
+      ? options[Math.floor(Math.random() * options.length)]
+      : options.find(o => {
+          const t = norm(o.textContent);
+          return t && (t === target || t.includes(target));
+        });
+    if (match) {
+      match.click();
+      await sleep(180);
+      return true;
+    }
+    document.body.click();
+    return false;
+  }
+
+  // 1. فتح قائمة كود الدولة وكتابة الكود المحدد في البحث الداخلي ثم اختياره
+  const desiredCode = String(D.countryCode || '993').replace(/[^0-9]/g, '') || '993';
+  const codeTrigger = Array.from(document.querySelectorAll('ng-select, mat-select, p-dropdown, [role="combobox"], [class*="select"], [class*="dropdown"], button, div, span'))
+    .find(el => {
+      if (el.offsetParent === null || el.children.length > 4) return false;
+      const t = norm(el.innerText);
+      return t === 'كود الدوله' || t === 'country code' || (t.includes('كود الدوله') && t.length < 25);
+    });
+
+  let triggerRect = codeTrigger ? codeTrigger.getBoundingClientRect() : null;
+
+  if (codeTrigger) {
+    codeTrigger.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    codeTrigger.click();
+    await sleep(450);
+
+    const activeInp = document.activeElement && document.activeElement.tagName === 'INPUT' ? document.activeElement : null;
+    const panelSearchInput = activeInp || Array.from(document.querySelectorAll('.p-dropdown-filter, .ng-input input, [role="listbox"] input, .dropdown-menu input, .cdk-overlay-container input, input[type="text"], input:not([type])'))
+      .find(inp => {
+        if (inp.offsetParent === null || inp.disabled || inp.readOnly) return false;
+        if (inp.closest('.form-group')?.innerText?.includes('البريد')) return false;
+        const r = inp.getBoundingClientRect();
+        return triggerRect && r.top >= triggerRect.bottom - 10 && r.top <= triggerRect.bottom + 170 && Math.abs(r.left - triggerRect.left) < 180;
+      });
+
+    if (panelSearchInput) {
+      panelSearchInput.focus();
+      fillText(panelSearchInput, desiredCode);
+      for (const ch of desiredCode.split('')) {
+        panelSearchInput.dispatchEvent(new KeyboardEvent('keydown', { key: ch, bubbles: true }));
+        panelSearchInput.dispatchEvent(new KeyboardEvent('keypress', { key: ch, bubbles: true }));
+        panelSearchInput.dispatchEvent(new Event('input', { bubbles: true }));
+        panelSearchInput.dispatchEvent(new KeyboardEvent('keyup', { key: ch, bubbles: true }));
+      }
+      await sleep(500);
+    }
+
+    const candidates = Array.from(document.querySelectorAll('.cdk-overlay-container [role="option"], .cdk-overlay-container li, .cdk-overlay-container div, [role="option"], .ng-option, .mat-option, .p-dropdown-item, .dropdown-item, li, div, span'))
+      .filter(el => {
+        if (el.offsetParent === null) return false;
+        if (codeTrigger.contains(el)) return false;
+        if (el.querySelector('input')) return false;
+        const txt = (el.innerText || '').trim();
+        return txt.length > 0 && txt.length <= 25 && (txt.includes(desiredCode + '+') || txt.includes('+' + desiredCode) || txt === desiredCode);
+      });
+
+    candidates.sort((a, b) => (a.innerText || '').trim().length - (b.innerText || '').trim().length);
+    const optionMatch = candidates[0];
+
+    if (optionMatch) {
+      const targetClickable = optionMatch.closest('[role="option"], .ng-option, .mat-option, .p-dropdown-item, li') || optionMatch;
+      targetClickable.scrollIntoView({ block: 'nearest' });
+      ['pointerdown', 'mousedown', 'mouseup', 'click'].forEach(evtType => {
+        targetClickable.dispatchEvent(new MouseEvent(evtType, { bubbles: true, cancelable: true, view: window }));
+      });
+      await sleep(350);
+    } else if (panelSearchInput) {
+      panelSearchInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true }));
+      await sleep(250);
+    } else {
+      document.body.click();
+      await sleep(150);
+    }
+    triggerRect = codeTrigger.getBoundingClientRect();
+  }
+
+  let targetPhoneInput = null;
+  const visibleTextInputs = Array.from(document.querySelectorAll('input:not([type="hidden"]):not([type="file"]):not([type="checkbox"]):not([type="radio"])'))
+    .filter(inp => {
+      if (inp.disabled || inp.readOnly || inp.offsetParent === null) return false;
+      if (inp.closest('.ng-dropdown-panel, .p-dropdown-panel, .mat-select-panel, [role="listbox"], .cdk-overlay-container')) return false;
+      const lbl = getLabel(inp);
+      if (isExcluded(lbl)) return false;
+      return true;
+    });
+
+  if (triggerRect && triggerRect.width > 0) {
+    targetPhoneInput = visibleTextInputs.find(inp => {
+      const r = inp.getBoundingClientRect();
+      const sameRow = Math.abs(r.top - triggerRect.top) < 35;
+      const toTheLeft = r.right <= triggerRect.left + 25;
+      return sameRow && toTheLeft && r.width > 60;
+    });
+  }
+
+  if (!targetPhoneInput && codeTrigger) {
+    const phoneGroup = codeTrigger.closest('.form-group, [class*="field"], [class*="col-"], .d-flex, .input-group, .row > div') || codeTrigger.parentElement?.parentElement;
+    if (phoneGroup) {
+      targetPhoneInput = Array.from(phoneGroup.querySelectorAll('input:not([type="hidden"]):not([type="file"])'))
+        .find(inp => !inp.disabled && !inp.readOnly && inp.offsetParent !== null);
+    }
+  }
+
+  if (!targetPhoneInput) {
+    targetPhoneInput = visibleTextInputs.find(inp => {
+      const lbl = getLabel(inp);
+      return lbl.includes('الجوال') || lbl.includes('الهاتف') || lbl.includes('mobile') || lbl.includes('phone');
+    });
+  }
+
+  if (targetPhoneInput) {
+    targetPhoneInput.click();
+    fillText(targetPhoneInput, D.phoneNo);
+    await sleep(150);
+    if (!targetPhoneInput.value) fillText(targetPhoneInput, D.phoneNo);
+    filled++;
+  }
+
+  // 2. تعبئة باقي الحقول النصية
+  for (const inp of visibleTextInputs) {
+    if (inp === targetPhoneInput) continue;
     const lbl = getLabel(inp);
     if (isExcluded(lbl)) continue;
 
@@ -631,57 +1002,28 @@
     } else if (lbl.includes('الاسم الكامل') || lbl.includes('full name')) {
       if (fillText(inp, D.fullNameAr)) filled++;
     } else if (lbl.includes('تاريخ الاصدار') || lbl.includes('issue date') || lbl.includes('date of issue')) {
-      if (fillText(inp, D.issueDate)) filled++;
+      if (fillDateField(inp, D.issueDate)) filled++;
     } else if (lbl.includes('تاريخ الانتهاء') || lbl.includes('expiry date') || lbl.includes('date of expiry')) {
-      if (fillText(inp, D.expiryDate)) filled++;
+      if (fillDateField(inp, D.expiryDate)) filled++;
     } else if (lbl.includes('تاريخ الميلاد') || lbl.includes('birth date') || lbl.includes('date of birth')) {
-      if (fillText(inp, D.birthDate)) filled++;
+      if (fillDateField(inp, D.birthDate)) filled++;
     } else if (lbl.includes('مدينه الاصدار') || lbl.includes('مدينه الميلاد') || lbl.includes('place of birth') || lbl.includes('place of issue')) {
       if (fillText(inp, D.placeOfBirth)) filled++;
     } else if (lbl.includes('المهنه') || lbl.includes('profession') || lbl.includes('occupation')) {
       if (fillText(inp, D.profession)) filled++;
     } else if (lbl.includes('البريد') || lbl.includes('email')) {
       if (fillText(inp, D.emailAddr)) filled++;
-    } else if (lbl.includes('الجوال') || lbl.includes('الهاتف') || lbl.includes('mobile') || lbl.includes('phone')) {
-      if (fillText(inp, D.phoneNo)) filled++;
     }
   }
 
-  async function pickOption(el, targetVal) {
-    if (!el || !targetVal) return false;
-    const target = norm(targetVal);
-    if (el.tagName === 'SELECT') {
-      const opt = Array.from(el.options).find(o => norm(o.textContent).includes(target) || norm(o.value).includes(target));
-      if (opt) {
-        el.value = opt.value;
-        el.dispatchEvent(new Event('change', { bubbles: true }));
-        return true;
-      }
-      return false;
-    }
-    el.click();
-    await sleep(250);
-    const options = Array.from(document.querySelectorAll('ng-dropdown-panel .ng-option, .mat-select-panel .mat-option, [role="option"], .p-dropdown-item, .dropdown-item, ul li'));
-    const match = options.find(o => {
-      const t = norm(o.textContent);
-      return t && (t === target || t.includes(target));
-    });
-    if (match) {
-      match.click();
-      await sleep(180);
-      return true;
-    }
-    document.body.click();
-    return false;
-  }
-
+  // 3. القوائم المنسدلة الأساسية
   const dropdowns = Array.from(document.querySelectorAll('select, ng-select, mat-select, p-dropdown, [role="combobox"], [class*="select"]'));
   const seen = new Set();
   for (const dd of dropdowns) {
-    if (seen.has(dd)) continue;
+    if (seen.has(dd) || dd === codeTrigger || (codeTrigger && codeTrigger.contains(dd))) continue;
     seen.add(dd);
     const lbl = getLabel(dd);
-    if (isExcluded(lbl)) continue;
+    if (isExcluded(lbl) || lbl.includes('كود الدوله')) continue;
 
     if (lbl.includes('نوع الجواز') || lbl.includes('passport type')) {
       if (await pickOption(dd, D.passportType)) filled++;
@@ -696,8 +1038,33 @@
     }
   }
 
+  // 4. إرفاق صورة شهادة التطعيم الموحدة تلقائياً إن وجدت
+  if (D.vaccineCert && D.vaccineCert.dataUrl) {
+    try {
+      const res = await fetch(D.vaccineCert.dataUrl);
+      const blob = await res.blob();
+      const file = new File([blob], D.vaccineCert.name || 'vaccination_certificate.jpg', { type: D.vaccineCert.type || 'image/jpeg' });
+      const fileInputs = Array.from(document.querySelectorAll('input[type="file"]'));
+      let targetFileInp = fileInputs.find(fi => {
+        const boxText = norm((fi.closest('.form-group, [class*="field"], [class*="col-"], section, div') || fi.parentElement)?.innerText || '');
+        return boxText.includes('شهاده التطعيم') || boxText.includes('التطعيم') || boxText.includes('vaccin');
+      });
+      if (!targetFileInp && fileInputs.length > 0) {
+        targetFileInp = fileInputs[fileInputs.length - 1];
+      }
+      if (targetFileInp) {
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        targetFileInp.files = dt.files;
+        targetFileInp.dispatchEvent(new Event('change', { bubbles: true }));
+        targetFileInp.dispatchEvent(new Event('input', { bubbles: true }));
+        filled++;
+      }
+    } catch (e) {}
+  }
+
   const badge = document.createElement('div');
-  badge.textContent = 'قارئ أصيل: تمت تعبئة ' + filled + ' خانة لهذا الجواز ✓';
+  badge.textContent = 'قارئ أصيل: تمت تعبئة ' + filled + ' خانة (مع الجوال وشهادة التطعيم) ✓';
   badge.style.cssText = 'position:fixed;bottom:20px;left:20px;z-index:999999;background:#059669;color:#fff;padding:12px 18px;border-radius:12px;font-family:sans-serif;font-weight:bold;box-shadow:0 10px 25px rgba(0,0,0,.35);';
   document.body.appendChild(badge);
   setTimeout(() => badge.remove(), 4000);
@@ -759,7 +1126,8 @@
         });
       });
 
-      applyArabicTranslationAndRecord();
+      // تسجيل الأسماء العربية كمتن فعلي فوراً عند بدء التشغيل
+      ensureArabicNamesPopulated();
 
       function loadFile(file) {
         if (!file || !file.type.startsWith('image/')) return;
@@ -816,11 +1184,47 @@
         btn.textContent = 'جاري تحليل صورة الجواز...';
 
         try {
-          const match = src.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
-          if (!match) throw new Error('تنسيق الصورة غير مدعوم');
+          // تجهيز الصورة وضغطها بسرعة مع الحفاظ على وضوح النصوص و MRZ وزاوية التدوير
+          const preparedImage = await new Promise((resolve, reject) => {
+            const img = new Image();
+            img.onload = () => {
+              const normAngle = ((angle % 360) + 360) % 360;
+              const swapAxes = normAngle === 90 || normAngle === 270;
+              const srcW = swapAxes ? img.height : img.width;
+              const srcH = swapAxes ? img.width : img.height;
 
-          const mimeType = match[1];
-          const base64Data = match[2];
+              // حد أقصى 1280px يحافظ على حروف MRZ والأرقام بوضوح عالٍ ويقلل زمن الرفع والمعالجة
+              const maxDim = 1280;
+              const scale = Math.min(1, maxDim / Math.max(srcW || 1, srcH || 1));
+              const outW = Math.max(1, Math.round(srcW * scale));
+              const outH = Math.max(1, Math.round(srcH * scale));
+
+              const canvas = document.createElement('canvas');
+              canvas.width = outW;
+              canvas.height = outH;
+              const ctx = canvas.getContext('2d');
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, outW, outH);
+
+              ctx.save();
+              ctx.translate(outW / 2, outH / 2);
+              ctx.rotate((normAngle * Math.PI) / 180);
+              const drawW = Math.max(1, Math.round(img.width * scale));
+              const drawH = Math.max(1, Math.round(img.height * scale));
+              ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+              ctx.restore();
+
+              const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+              const m = dataUrl.match(/^data:(image\/jpeg);base64,(.+)$/);
+              if (!m) return reject(new Error('تعذر تجهيز الصورة للتحليل'));
+              resolve({ mimeType: m[1], base64Data: m[2] });
+            };
+            img.onerror = () => reject(new Error('تعذر قراءة الصورة'));
+            img.src = src;
+          });
+
+          const mimeType = preparedImage.mimeType;
+          const base64Data = preparedImage.base64Data;
           const apiKey = '';
           const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
 
@@ -830,7 +1234,7 @@
                 role: 'user',
                 parts: [
                   {
-                    text: 'Extract passport fields accurately from this passport image. Return JSON only with keys: firstNameEn, lastNameEn, passportNo, birthDate (YYYY-MM-DD), issueDate (YYYY-MM-DD), expiryDate (YYYY-MM-DD), gender ("ذكر" or "أنثى"), nationality, mrzLines.'
+                    text: 'Extract passport fields accurately from this passport image without guessing unclear characters. Copy MRZ lines verbatim if visible. Return JSON only with keys: firstNameEn, lastNameEn, passportNo, birthDate (YYYY-MM-DD), issueDate (YYYY-MM-DD), expiryDate (YYYY-MM-DD), gender ("ذكر" or "أنثى"), nationality, mrzLines.'
                   },
                   {
                     inlineData: {
@@ -843,6 +1247,9 @@
             ],
             generationConfig: {
               responseMimeType: 'application/json',
+              thinkingConfig: {
+                thinkingBudget: 0
+              },
               responseSchema: {
                 type: 'OBJECT',
                 properties: {
